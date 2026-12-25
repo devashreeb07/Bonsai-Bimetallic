@@ -37,6 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
     exitMessage: document.getElementById("exit-message"),
     hudLevel: document.getElementById("hud-level"),
     hudScore: document.getElementById("hud-score"),
+    hudTemp: document.getElementById("hud-temp"),
     hudTime: document.getElementById("hud-time"),
     hudBest: document.getElementById("hud-best"),
     finalScore: document.getElementById("final-score"),

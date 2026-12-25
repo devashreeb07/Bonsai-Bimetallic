@@ -362,6 +362,12 @@
       if (this.ui.hudScore) {
         this.ui.hudScore.textContent = String(this.state.score);
       }
+      if (this.ui.hudTemp) {
+        const temp = Math.round(this.state.temperature);
+        const zone = temp > 75 ? "OVERHEAT" : temp < 35 ? "COOL" : "SAFE";
+        this.ui.hudTemp.textContent = `${temp}°C · ${zone}`;
+        this.ui.hudTemp.style.color = temp > 75 ? "#f4b69f" : temp < 35 ? "#90d6b7" : "#f2c88b";
+      }
       if (this.ui.hudTime) {
         this.ui.hudTime.textContent = `${this.state.elapsed.toFixed(1)}s`;
       }

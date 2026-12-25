@@ -528,27 +528,42 @@
 
       // Temperature bar (top-left)
       const temp = Math.round(state.temperature);
+      const zone = temp > 75 ? "OVERHEAT" : temp < 35 ? "COOL" : "SAFE";
       const barX = 24;
-      const barY = 22;
-      const barW = 160;
-      const barH = 10;
+      const barY = 26;
+      const barW = 172;
+      const barH = 11;
 
-      ctx.fillStyle = "rgba(237, 241, 238, 0.8)";
+      const zoneColor = temp > 75 ? "#e07a5f" : temp < 35 ? "#6eb295" : "#d4a373";
+      ctx.fillStyle = "rgba(237, 241, 238, 0.88)";
       ctx.textAlign = "left";
-      ctx.fillText(`TEMP ${temp}%`, barX, barY - 4);
+      ctx.fillText(`TEMP ${temp}°C`, barX, barY - 6);
+
+      ctx.fillStyle = zoneColor;
+      ctx.textAlign = "right";
+      ctx.fillText(zone, barX + barW, barY - 6);
 
       ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
       ctx.fillRect(barX, barY, barW, barH);
 
-      ctx.fillStyle = temp > 75 ? "#c97b5d" : temp < 35 ? "#6eb295" : "#d4a373";
+      ctx.fillStyle = zoneColor;
       ctx.fillRect(barX, barY, (barW * temp) / 100, barH);
 
-      // Threshold ticks
-      ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+      // Overheat border pulse
+      if (temp > 75) {
+        const pulse = 0.5 + 0.5 * Math.sin(state.worldTime * 8);
+        ctx.strokeStyle = `rgba(244, 182, 159, ${0.4 + pulse * 0.5})`;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(barX - 1, barY - 1, barW + 2, barH + 2);
+      }
+
+      // Threshold ticks (35% cool / 75% overheat)
+      ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
       ctx.fillRect(barX + barW * 0.35, barY - 2, 1.5, barH + 4);
       ctx.fillRect(barX + barW * 0.75, barY - 2, 1.5, barH + 4);
 
       // Latch status indicator
+      ctx.textAlign = "left";
       ctx.fillStyle = state.latchActive ? "#f2c88b" : "rgba(237, 241, 238, 0.58)";
       ctx.fillText(
         `LATCH: ${state.latchActive ? "ACTIVE" : "IDLE"}`,

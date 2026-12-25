@@ -38,14 +38,27 @@
       this.latchPulse = 1;
     }
 
+    getHeatZone() {
+      if (this.temperature < 35) return "COOL";
+      if (this.temperature > 75) return "OVERHEAT";
+      return "SAFE";
+    }
+
     update(dt, input) {
       const bendInputSpeed = 1.65;
-      const tempInputSpeed = 38;
+      const tempInputSpeed = 42;
+      const ambientTemp = 50;
 
       if (input.left) this.adjustTargetBend(-bendInputSpeed * dt);
       if (input.right) this.adjustTargetBend(bendInputSpeed * dt);
       if (input.up) this.adjustTemperature(tempInputSpeed * dt);
       if (input.down) this.adjustTemperature(-tempInputSpeed * dt);
+
+      // Gentle ambient drift when player is not actively heating or cooling
+      if (!input.up && !input.down) {
+        const diff = ambientTemp - this.temperature;
+        this.temperature += diff * Math.min(1, dt * 0.22);
+      }
 
       // Gentle return-to-center damping only when neither arrow is held
       if (!input.left && !input.right) {
@@ -53,9 +66,9 @@
         if (Math.abs(this.targetBend) < 0.002) this.targetBend = 0;
       }
 
-      // Thermal expansion bias: heat bends gently toward the right/jade side
-      const thermalBias = ((this.temperature - 50) / 50) * 0.24;
-      const desired = Math.max(-1.15, Math.min(1.15, this.targetBend + thermalBias));
+      // Thermal expansion bias: heat bends the brass/jade strip unmistakably
+      const thermalBias = ((this.temperature - ambientTemp) / 50) * 0.48;
+      const desired = Math.max(-1.2, Math.min(1.2, this.targetBend + thermalBias));
 
       // Critically-damped spring interpolation for smooth organic bending
       const stiffness = 62;
