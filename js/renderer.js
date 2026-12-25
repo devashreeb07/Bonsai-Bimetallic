@@ -88,6 +88,8 @@
         this.drawActiveCanvasHud(ctx, state);
         if (state.selectedLevelId === 1) {
           this.drawGuidedHint(ctx, state);
+        } else if (state.selectedLevelId === 2) {
+          this.drawLevel2LatchTracker(ctx, state);
         }
         this.drawControlGuide(ctx);
       }
@@ -840,6 +842,39 @@
         ctx.fillStyle = `rgba(232, 93, 93, ${state.hitFlash * 0.18})`;
         ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
       }
+      ctx.restore();
+    }
+
+    drawLevel2LatchTracker(ctx, state) {
+      const latches = state.latches || [];
+      if (latches.length < 2) return;
+
+      const label = latches
+        .map((l) => `${l.id} (${l.requiredTemp}°C): ${l.activated ? "LOCKED" : "OPEN"}`)
+        .join("   ·   ");
+      const allDone = latches.every((l) => l.activated);
+
+      const boxW = 390;
+      const boxH = 26;
+      const x = (LOGICAL_WIDTH - boxW) / 2;
+      const y = 62;
+
+      ctx.save();
+      ctx.fillStyle = "rgba(18, 28, 26, 0.84)";
+      ctx.strokeStyle = allDone
+        ? "rgba(242, 200, 139, 0.65)"
+        : "rgba(212, 163, 115, 0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, boxW, boxH, 999);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = "600 11.5px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillStyle = allDone ? "#f2c88b" : "#dff5ea";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, LOGICAL_WIDTH / 2, y + boxH / 2 + 0.5);
       ctx.restore();
     }
 

@@ -58,7 +58,9 @@
       name: "Jade Conservatory",
       difficulty: "Master",
       description: "Rapid temperature swings inside the glasshouse.",
-      unlocked: true,
+      unlocked: false,
+      timeLimit: 50,
+      energyDrain: 5.5,
       latches: [
         { id: "L1", x: 342, y: 266, radius: 22, requiredTemp: 30 },
         { id: "L2", x: 480, y: 222, radius: 22, requiredTemp: 50 },
