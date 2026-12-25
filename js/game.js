@@ -10,6 +10,7 @@
     constructor(canvas, ui) {
       this.state = new global.GameState();
       this.renderer = new global.Renderer(canvas);
+      this.canvas = canvas;
       this.ui = ui;
 
       this.menuView = "main"; // "main" | "howto" | "levels" | "exit"
@@ -19,11 +20,17 @@
       this.fpsTimer = 0;
       this.currentFps = 0;
       this.keys = new Set();
+      this.isDragging = false;
+      this.lastPointer = null;
 
       this.boundLoop = this.loop.bind(this);
       this.boundResize = this.handleResize.bind(this);
       this.boundKeyDown = this.handleKeyDown.bind(this);
       this.boundKeyUp = this.handleKeyUp.bind(this);
+      this.boundPointerDown = this.handlePointerDown.bind(this);
+      this.boundPointerMove = this.handlePointerMove.bind(this);
+      this.boundPointerUp = this.handlePointerUp.bind(this);
+      this.boundWheel = this.handleWheel.bind(this);
 
       this.renderLevelCards();
       this.bindEvents();
@@ -73,6 +80,12 @@
       global.addEventListener("resize", this.boundResize);
       global.addEventListener("keydown", this.boundKeyDown);
       global.addEventListener("keyup", this.boundKeyUp);
+      if (this.canvas) {
+        this.canvas.addEventListener("pointerdown", this.boundPointerDown);
+        global.addEventListener("pointermove", this.boundPointerMove);
+        global.addEventListener("pointerup", this.boundPointerUp);
+        this.canvas.addEventListener("wheel", this.boundWheel, { passive: false });
+      }
 
       // Main menu buttons
       if (this.ui.btnStart) {
@@ -170,9 +183,31 @@
 
     handleKeyDown(event) {
       const code = event.code;
+      const isRepeat = event.repeat;
       this.keys.add(code);
 
-      if (code === "Space" || code === "Enter") {
+      if (code === "ArrowLeft" || code === "ArrowRight" || code === "ArrowUp" || code === "ArrowDown") {
+        if (this.state.phase === global.GamePhase.PLAYING) {
+          event.preventDefault();
+        }
+      }
+
+      if (code === "Space") {
+        if (this.state.phase === global.GamePhase.PLAYING) {
+          event.preventDefault();
+          if (!isRepeat) {
+            this.state.triggerLatch();
+          }
+          return;
+        }
+        if (this.state.phase === global.GamePhase.MENU && this.menuView === "main") {
+          event.preventDefault();
+          this.state.startNewGame();
+        } else if (this.state.phase === global.GamePhase.GAME_OVER) {
+          event.preventDefault();
+          this.state.startNewGame();
+        }
+      } else if (code === "Enter") {
         if (this.state.phase === global.GamePhase.MENU && this.menuView === "main") {
           event.preventDefault();
           this.state.startNewGame();
@@ -203,6 +238,43 @@
 
     handleKeyUp(event) {
       this.keys.delete(event.code);
+    }
+
+    handlePointerDown(event) {
+      if (this.state.phase !== global.GamePhase.PLAYING) return;
+      if (event.button === 0) {
+        this.isDragging = true;
+        this.lastPointer = { x: event.clientX, y: event.clientY };
+        this.dragDistance = 0;
+      }
+    }
+
+    handlePointerMove(event) {
+      if (!this.isDragging || !this.lastPointer || this.state.phase !== global.GamePhase.PLAYING) return;
+      const dx = event.clientX - this.lastPointer.x;
+      const dy = event.clientY - this.lastPointer.y;
+      this.lastPointer = { x: event.clientX, y: event.clientY };
+      this.dragDistance += Math.hypot(dx, dy);
+
+      // Horizontal drag bends the thermal strip; vertical drag adjusts temperature
+      this.state.adjustBend(dx * 0.008);
+      this.state.adjustTemperature(-dy * 0.25);
+    }
+
+    handlePointerUp() {
+      if (!this.isDragging) return;
+      // Short click toggles the circuit latch
+      if (this.state.phase === global.GamePhase.PLAYING && this.dragDistance < 6) {
+        this.state.triggerLatch();
+      }
+      this.isDragging = false;
+      this.lastPointer = null;
+    }
+
+    handleWheel(event) {
+      if (this.state.phase !== global.GamePhase.PLAYING) return;
+      event.preventDefault();
+      this.state.adjustTemperature(event.deltaY < 0 ? 3 : -3);
     }
 
     start() {
@@ -240,6 +312,19 @@
       if (this.state.phase === global.GamePhase.PLAYING) {
         this.state.elapsed += dt;
         this.state.score = Math.floor(this.state.elapsed * 10);
+
+        // Continuous keyboard controls for the bimetallic strip
+        const bendSpeed = 1.6;
+        const tempSpeed = 38;
+        if (this.keys.has("ArrowLeft")) this.state.adjustBend(-bendSpeed * dt);
+        if (this.keys.has("ArrowRight")) this.state.adjustBend(bendSpeed * dt);
+        if (this.keys.has("ArrowUp")) this.state.adjustTemperature(tempSpeed * dt);
+        if (this.keys.has("ArrowDown")) this.state.adjustTemperature(-tempSpeed * dt);
+
+        if (this.state.latchPulse > 0) {
+          this.state.latchPulse = Math.max(0, this.state.latchPulse - dt * 2.2);
+        }
+
         this.updateLiveHud();
       }
     }

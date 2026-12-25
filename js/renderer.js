@@ -66,10 +66,11 @@
       this.drawGrid(ctx);
       this.drawAmbientParticles(ctx);
       this.drawGroundPlinth(ctx);
-      this.drawBonsaiPlaceholder(ctx, state.worldTime, state.phase);
+      this.drawBonsaiPlaceholder(ctx, state);
 
       if (state.phase === global.GamePhase.PLAYING) {
         this.drawActiveCanvasHud(ctx, state);
+        this.drawControlGuide(ctx);
       }
 
       ctx.restore();
@@ -174,53 +175,105 @@
       ctx.restore();
     }
 
-    drawBonsaiPlaceholder(ctx, worldTime, phase) {
+    drawBonsaiPlaceholder(ctx, state) {
+      const worldTime = state.worldTime;
+      const phase = state.phase;
       const cx = LOGICAL_WIDTH / 2;
       const baseY = LOGICAL_HEIGHT - 122;
-      const sway = phase === global.GamePhase.PAUSED
+      const idleSway = phase === global.GamePhase.PAUSED
         ? 0
         : Math.sin(worldTime * 1.4) * 5;
+      const bendOffset = (state.bendAngle || 0) * 115;
+      const tempFactor = ((state.temperature ?? 50) - 50) / 50; // -1..+1
+      const tipX = cx + idleSway + bendOffset + tempFactor * 18;
+      const tipY = baseY - 190 + Math.abs(state.bendAngle || 0) * 28;
 
       ctx.save();
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      // Brass trunk layer
-      ctx.strokeStyle = "#d4a373";
+      // Heat glow aura behind the strip
+      const tempColor = state.temperature > 75
+        ? "rgba(201, 123, 93, 0.28)"
+        : state.temperature < 35
+          ? "rgba(110, 178, 149, 0.24)"
+          : "rgba(212, 163, 115, 0.16)";
+      const aura = ctx.createRadialGradient(tipX, tipY + 40, 12, tipX, tipY + 40, 140);
+      aura.addColorStop(0, tempColor);
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(tipX, tipY + 40, 140, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Brass trunk layer (shifts warm with higher temp)
+      ctx.strokeStyle = state.temperature > 75 ? "#e07a5f" : "#d4a373";
       ctx.lineWidth = 10;
       ctx.beginPath();
       ctx.moveTo(cx - 4, baseY);
-      ctx.bezierCurveTo(cx - 28, baseY - 70, cx + 26 + sway * 0.4, baseY - 120, cx + sway, baseY - 190);
+      ctx.bezierCurveTo(
+        cx - 24 + bendOffset * 0.25,
+        baseY - 70,
+        cx + 18 + bendOffset * 0.6 + idleSway * 0.4,
+        baseY - 125,
+        tipX,
+        tipY
+      );
       ctx.stroke();
 
-      // Jade/copper paired bimetallic trunk layer
-      ctx.strokeStyle = "#6eb295";
+      // Jade paired bimetallic trunk layer
+      ctx.strokeStyle = state.temperature < 35 ? "#90d6b7" : "#6eb295";
       ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.moveTo(cx + 5, baseY);
-      ctx.bezierCurveTo(cx - 18, baseY - 68, cx + 34 + sway * 0.45, baseY - 118, cx + 6 + sway, baseY - 186);
+      ctx.bezierCurveTo(
+        cx - 14 + bendOffset * 0.25,
+        baseY - 68,
+        cx + 26 + bendOffset * 0.6 + idleSway * 0.45,
+        baseY - 122,
+        tipX + 6,
+        tipY + 4
+      );
+      ctx.stroke();
+
+      // Circuit latch node at the bonsai crown
+      const latchRadius = 11 + (state.latchPulse || 0) * 14;
+      if (state.latchPulse > 0) {
+        ctx.beginPath();
+        ctx.arc(tipX + 2, tipY - 14, latchRadius + 8, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(242, 200, 139, ${state.latchPulse * 0.85})`;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(tipX + 2, tipY - 14, 10, 0, Math.PI * 2);
+      ctx.fillStyle = state.latchActive ? "#f2c88b" : "#22302d";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = state.latchActive ? "#fff1d6" : "#d4a373";
       ctx.stroke();
 
       // Twin branches
+      const midX = cx + bendOffset * 0.35 + idleSway * 0.3;
       ctx.strokeStyle = "#c97b5d";
       ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.moveTo(cx - 2 + sway * 0.3, baseY - 108);
-      ctx.quadraticCurveTo(cx - 72, baseY - 135, cx - 104 + sway * 0.7, baseY - 154);
+      ctx.moveTo(midX - 2, baseY - 108);
+      ctx.quadraticCurveTo(midX - 72, baseY - 135, midX - 104 + idleSway * 0.7, baseY - 154);
       ctx.stroke();
 
       ctx.strokeStyle = "#6eb295";
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.moveTo(cx + 8 + sway * 0.35, baseY - 132);
-      ctx.quadraticCurveTo(cx + 76, baseY - 150, cx + 108 + sway * 0.8, baseY - 170);
+      ctx.moveTo(midX + 8, baseY - 132);
+      ctx.quadraticCurveTo(midX + 76, baseY - 150, midX + 108 + idleSway * 0.8, baseY - 170);
       ctx.stroke();
 
       // Canopy discs (clean geometric bonsai pads)
       const pads = [
-        { x: cx - 108 + sway * 0.7, y: baseY - 160, rx: 44, ry: 16, fill: "rgba(212, 163, 115, 0.22)", stroke: "#d4a373" },
-        { x: cx + 112 + sway * 0.8, y: baseY - 176, rx: 48, ry: 17, fill: "rgba(110, 178, 149, 0.22)", stroke: "#6eb295" },
-        { x: cx + 2 + sway, y: baseY - 208, rx: 64, ry: 22, fill: "rgba(138, 211, 178, 0.18)", stroke: "#8ad3b2" },
+        { x: midX - 108 + idleSway * 0.7, y: baseY - 160, rx: 44, ry: 16, fill: "rgba(212, 163, 115, 0.22)", stroke: "#d4a373" },
+        { x: midX + 112 + idleSway * 0.8, y: baseY - 176, rx: 48, ry: 17, fill: "rgba(110, 178, 149, 0.22)", stroke: "#6eb295" },
+        { x: tipX + 2, y: tipY - 22, rx: 64, ry: 22, fill: state.latchActive ? "rgba(242, 200, 139, 0.22)" : "rgba(138, 211, 178, 0.18)", stroke: state.latchActive ? "#f2c88b" : "#8ad3b2" },
       ];
 
       for (const pad of pads) {
@@ -239,13 +292,70 @@
     drawActiveCanvasHud(ctx, state) {
       ctx.save();
       ctx.font = "600 13px 'Segoe UI', system-ui, sans-serif";
-      ctx.fillStyle = "rgba(237, 241, 238, 0.65)";
-      ctx.textAlign = "left";
-      ctx.fillText("PHASE 1 LOOP ACTIVE  ·  PRESS P OR ESC TO PAUSE", 24, 30);
 
+      // Temperature bar (top-left)
+      const temp = Math.round(state.temperature);
+      const barX = 24;
+      const barY = 22;
+      const barW = 160;
+      const barH = 10;
+
+      ctx.fillStyle = "rgba(237, 241, 238, 0.8)";
+      ctx.textAlign = "left";
+      ctx.fillText(`TEMP ${temp}%`, barX, barY - 4);
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+      ctx.fillRect(barX, barY, barW, barH);
+
+      ctx.fillStyle = temp > 75 ? "#c97b5d" : temp < 35 ? "#6eb295" : "#d4a373";
+      ctx.fillRect(barX, barY, (barW * temp) / 100, barH);
+
+      // Threshold ticks
+      ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+      ctx.fillRect(barX + barW * 0.35, barY - 2, 1.5, barH + 4);
+      ctx.fillRect(barX + barW * 0.75, barY - 2, 1.5, barH + 4);
+
+      // Latch status indicator
+      ctx.fillStyle = state.latchActive ? "#f2c88b" : "rgba(237, 241, 238, 0.58)";
+      ctx.fillText(
+        `LATCH: ${state.latchActive ? "ACTIVE" : "IDLE"}`,
+        barX + barW + 18,
+        barY + 9
+      );
+
+      // Bend readout & timer (top-right)
       ctx.textAlign = "right";
-      ctx.fillStyle = "rgba(212, 163, 115, 0.85)";
-      ctx.fillText(`ELAPSED ${state.elapsed.toFixed(1)}s`, LOGICAL_WIDTH - 24, 30);
+      ctx.fillStyle = "rgba(212, 163, 115, 0.88)";
+      const bendPct = Math.round(state.bendAngle * 100);
+      ctx.fillText(
+        `BEND ${bendPct > 0 ? "+" : ""}${bendPct}%  ·  ${state.elapsed.toFixed(1)}s`,
+        LOGICAL_WIDTH - 24,
+        30
+      );
+      ctx.restore();
+    }
+
+    drawControlGuide(ctx) {
+      const text = "←/→ Bend   ↑/↓ Temp   Space Latch   R Restart   ESC Pause";
+      const boxW = 470;
+      const boxH = 26;
+      const x = (LOGICAL_WIDTH - boxW) / 2;
+      const y = LOGICAL_HEIGHT - 40;
+
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 22, 21, 0.76)";
+      ctx.strokeStyle = "rgba(212, 163, 115, 0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(x, y, boxW, boxH, 999);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = "600 11.5px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillStyle = "rgba(237, 241, 238, 0.82)";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, LOGICAL_WIDTH / 2, y + boxH / 2 + 0.5);
       ctx.restore();
     }
   }

@@ -64,6 +64,12 @@
       this.elapsed = 0;
       this.worldTime = 0;
       this.selectedLevelId = Levels[0].id;
+
+      // Thermal strip & latch simulation state (Phase 4)
+      this.bendAngle = 0;        // -1 (left) to +1 (right)
+      this.temperature = 50;     // 0 to 100
+      this.latchActive = false;
+      this.latchPulse = 0;       // 0..1 visual pulse timer
       this.listeners = new Set();
     }
 
@@ -107,6 +113,24 @@
     resetRun() {
       this.score = 0;
       this.elapsed = 0;
+      this.bendAngle = 0;
+      this.temperature = 50;
+      this.latchActive = false;
+      this.latchPulse = 0;
+      this.notify();
+    }
+
+    adjustBend(delta) {
+      this.bendAngle = Math.max(-1, Math.min(1, this.bendAngle + delta));
+    }
+
+    adjustTemperature(delta) {
+      this.temperature = Math.max(0, Math.min(100, this.temperature + delta));
+    }
+
+    triggerLatch() {
+      this.latchActive = !this.latchActive;
+      this.latchPulse = 1;
       this.notify();
     }
 
