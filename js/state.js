@@ -18,6 +18,10 @@
       difficulty: "Calm",
       description: "Gentle thermal drift in a sunlit moss courtyard.",
       unlocked: true,
+      latches: [
+        { id: "L1", x: 372, y: 246, radius: 26, requiredTemp: 40 },
+        { id: "L2", x: 588, y: 246, radius: 26, requiredTemp: 65 },
+      ],
     },
     {
       id: 2,
@@ -25,6 +29,11 @@
       difficulty: "Balanced",
       description: "Shifting warm winds across terraced brass planters.",
       unlocked: true,
+      latches: [
+        { id: "L1", x: 356, y: 260, radius: 24, requiredTemp: 35 },
+        { id: "L2", x: 480, y: 222, radius: 24, requiredTemp: 55 },
+        { id: "L3", x: 604, y: 256, radius: 24, requiredTemp: 70 },
+      ],
     },
     {
       id: 3,
@@ -32,6 +41,11 @@
       difficulty: "Master",
       description: "Rapid temperature swings inside the glasshouse.",
       unlocked: true,
+      latches: [
+        { id: "L1", x: 342, y: 266, radius: 22, requiredTemp: 30 },
+        { id: "L2", x: 480, y: 222, radius: 22, requiredTemp: 50 },
+        { id: "L3", x: 618, y: 266, radius: 22, requiredTemp: 74 },
+      ],
     },
   ]);
 
@@ -65,12 +79,25 @@
       this.worldTime = 0;
       this.selectedLevelId = Levels[0].id;
 
-      // Thermal strip & latch simulation state (Phase 4)
+      // Thermal strip & latch simulation state (Phase 4 & 8)
       this.bendAngle = 0;        // -1 (left) to +1 (right)
       this.temperature = 50;     // 0 to 100
       this.latchActive = false;
       this.latchPulse = 0;       // 0..1 visual pulse timer
+      this.latches = this.createLatchesForLevel(this.selectedLevelId);
+      this.bonusScore = 0;
+      this.statusMessage = "";
+      this.statusTimer = 0;
       this.listeners = new Set();
+    }
+
+    createLatchesForLevel(levelId) {
+      const level = Levels.find((lvl) => lvl.id === levelId) || Levels[0];
+      return (level.latches || []).map((l) => ({
+        ...l,
+        activated: false,
+        pulse: 0,
+      }));
     }
 
     get selectedLevel() {
@@ -112,12 +139,21 @@
 
     resetRun() {
       this.score = 0;
+      this.bonusScore = 0;
       this.elapsed = 0;
       this.bendAngle = 0;
       this.temperature = 50;
       this.latchActive = false;
       this.latchPulse = 0;
+      this.latches = this.createLatchesForLevel(this.selectedLevelId);
+      this.statusMessage = "";
+      this.statusTimer = 0;
       this.notify();
+    }
+
+    showStatus(message, duration) {
+      this.statusMessage = message;
+      this.statusTimer = duration || 1.6;
     }
 
     adjustBend(delta) {

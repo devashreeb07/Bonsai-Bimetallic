@@ -72,6 +72,7 @@
       this.drawDecorativeStones(ctx);
       this.drawAmbientParticles(ctx);
       this.drawGroundPlinth(ctx);
+      this.drawCircuitLatches(ctx, state);
       if (state.player) {
         state.player.render(ctx, state.worldTime, state.phase === global.GamePhase.PAUSED);
       } else {
@@ -522,6 +523,76 @@
       ctx.restore();
     }
 
+    drawCircuitLatches(ctx, state) {
+      const latches = state.latches || [];
+      if (latches.length === 0) return;
+
+      const currentTemp = Math.round(state.temperature);
+      ctx.save();
+
+      for (const latch of latches) {
+        const tempMatch = currentTemp === latch.requiredTemp;
+
+        // Activation pulse ring
+        if (latch.pulse > 0) {
+          ctx.beginPath();
+          ctx.arc(latch.x, latch.y, latch.radius + 8 + (1 - latch.pulse) * 26, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(242, 200, 139, ${latch.pulse * 0.9})`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        // Ready glow when temperature matches exact threshold
+        if (!latch.activated && tempMatch) {
+          const glow = 0.5 + 0.5 * Math.sin(state.worldTime * 7);
+          ctx.beginPath();
+          ctx.arc(latch.x, latch.y, latch.radius + 6, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(144, 214, 183, ${0.45 + glow * 0.45})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Outer latch socket
+        ctx.beginPath();
+        ctx.arc(latch.x, latch.y, 16, 0, Math.PI * 2);
+        ctx.fillStyle = latch.activated
+          ? "rgba(242, 200, 139, 0.28)"
+          : tempMatch
+            ? "rgba(110, 178, 149, 0.28)"
+            : "rgba(20, 29, 27, 0.84)";
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = latch.activated
+          ? "#f2c88b"
+          : tempMatch
+            ? "#90d6b7"
+            : "rgba(212, 163, 115, 0.65)";
+        ctx.stroke();
+
+        // Inner core dot
+        ctx.beginPath();
+        ctx.arc(latch.x, latch.y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = latch.activated ? "#fff1d6" : tempMatch ? "#90d6b7" : "#d4a373";
+        ctx.fill();
+
+        // Required temperature label above latch
+        ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = latch.activated
+          ? "#f2c88b"
+          : tempMatch
+            ? "#90d6b7"
+            : "rgba(237, 241, 238, 0.86)";
+        ctx.fillText(
+          latch.activated ? "LOCKED" : `${latch.requiredTemp}°C`,
+          latch.x,
+          latch.y - 23
+        );
+      }
+
+      ctx.restore();
+    }
+
     drawActiveCanvasHud(ctx, state) {
       ctx.save();
       ctx.font = "600 13px 'Segoe UI', system-ui, sans-serif";
@@ -562,14 +633,21 @@
       ctx.fillRect(barX + barW * 0.35, barY - 2, 1.5, barH + 4);
       ctx.fillRect(barX + barW * 0.75, barY - 2, 1.5, barH + 4);
 
-      // Latch status indicator
+      // Latch progress indicator
+      const latches = state.latches || [];
+      const done = latches.filter((l) => l.activated).length;
       ctx.textAlign = "left";
-      ctx.fillStyle = state.latchActive ? "#f2c88b" : "rgba(237, 241, 238, 0.58)";
-      ctx.fillText(
-        `LATCH: ${state.latchActive ? "ACTIVE" : "IDLE"}`,
-        barX + barW + 18,
-        barY + 9
-      );
+      ctx.fillStyle = done === latches.length && latches.length > 0
+        ? "#f2c88b"
+        : "rgba(237, 241, 238, 0.78)";
+      ctx.fillText(`LATCHES ${done}/${latches.length}`, barX + barW + 18, barY + 9);
+
+      // Transient feedback message (centered near top)
+      if (state.statusMessage && state.statusTimer > 0) {
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f2c88b";
+        ctx.fillText(state.statusMessage, LOGICAL_WIDTH / 2, 30);
+      }
 
       // Bend readout & timer (top-right)
       ctx.textAlign = "right";

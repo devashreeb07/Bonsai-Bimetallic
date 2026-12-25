@@ -203,10 +203,7 @@
         if (this.state.phase === global.GamePhase.PLAYING) {
           event.preventDefault();
           if (!isRepeat) {
-            this.player.triggerLatch();
-            this.state.latchActive = this.player.latchActive;
-            this.state.latchPulse = this.player.latchPulse;
-            this.state.notify();
+            this.tryActivateLatch();
           }
           return;
         }
@@ -273,15 +270,52 @@
 
     handlePointerUp() {
       if (!this.isDragging) return;
-      // Short click toggles the circuit latch
+      // Short click attempts to activate a nearby circuit latch
       if (this.state.phase === global.GamePhase.PLAYING && this.dragDistance < 6) {
-        this.player.triggerLatch();
-        this.state.latchActive = this.player.latchActive;
-        this.state.latchPulse = this.player.latchPulse;
-        this.state.notify();
+        this.tryActivateLatch();
       }
       this.isDragging = false;
       this.lastPointer = null;
+    }
+
+    tryActivateLatch() {
+      this.player.latchPulse = 1;
+      const segs = this.player.getSegments(this.state.worldTime, false);
+      const tip = segs[segs.length - 1];
+      const currentTemp = Math.round(this.player.temperature);
+
+      let nearest = null;
+      let nearestDist = Infinity;
+      for (const latch of this.state.latches) {
+        if (latch.activated) continue;
+        const d = Math.hypot(tip.x - latch.x, tip.y - latch.y);
+        if (d < nearestDist) {
+          nearestDist = d;
+          nearest = latch;
+        }
+      }
+
+      if (!nearest) {
+        this.state.showStatus("ALL LATCHES LOCKED", 1.5);
+        return;
+      }
+
+      if (currentTemp !== nearest.requiredTemp) {
+        this.state.showStatus(`NEED ${nearest.requiredTemp}°C (NOW ${currentTemp}°C)`, 1.5);
+        return;
+      }
+
+      if (nearestDist > nearest.radius + 36) {
+        this.state.showStatus(`BEND CLOSER TO ${nearest.requiredTemp}°C LATCH`, 1.4);
+        return;
+      }
+
+      nearest.activated = true;
+      nearest.pulse = 1;
+      this.state.latchActive = true;
+      this.state.bonusScore += 100;
+      this.state.showStatus(`LATCH ${nearest.id} LOCKED +100`, 1.6);
+      this.state.notify();
     }
 
     handleWheel(event) {
@@ -324,7 +358,7 @@
 
       if (this.state.phase === global.GamePhase.PLAYING) {
         this.state.elapsed += dt;
-        this.state.score = Math.floor(this.state.elapsed * 10);
+        this.state.score = Math.floor(this.state.elapsed * 10) + this.state.bonusScore;
 
         this.player.update(dt, {
           left: this.keys.has("ArrowLeft"),
@@ -332,6 +366,16 @@
           up: this.keys.has("ArrowUp"),
           down: this.keys.has("ArrowDown"),
         });
+
+        // Decay latch pulses and transient status message
+        for (const latch of this.state.latches) {
+          if (latch.pulse > 0) {
+            latch.pulse = Math.max(0, latch.pulse - dt * 1.8);
+          }
+        }
+        if (this.state.statusTimer > 0) {
+          this.state.statusTimer = Math.max(0, this.state.statusTimer - dt);
+        }
 
         // Keep shared HUD state synced with player strip
         this.state.bendAngle = this.player.bend;
