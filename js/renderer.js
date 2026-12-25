@@ -83,6 +83,9 @@
 
       if (state.phase === global.GamePhase.PLAYING) {
         this.drawActiveCanvasHud(ctx, state);
+        if (state.selectedLevelId === 1) {
+          this.drawGuidedHint(ctx, state);
+        }
         this.drawControlGuide(ctx);
       }
 
@@ -785,6 +788,54 @@
         ctx.fillStyle = `rgba(232, 93, 93, ${state.hitFlash * 0.18})`;
         ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
       }
+      ctx.restore();
+    }
+
+    drawGuidedHint(ctx, state) {
+      const latch = (state.latches || [])[0];
+      if (!latch) return;
+
+      let hint = "";
+      if (latch.activated) {
+        hint = "Level 1 Complete! Choose Level 2 from the Menu or press R to replay.";
+      } else {
+        const temp = Math.round(state.temperature);
+        let dist = Infinity;
+        if (state.player) {
+          const segs = state.player.getSegments(state.worldTime, false);
+          const tip = segs[segs.length - 1];
+          dist = Math.hypot(tip.x - latch.x, tip.y - latch.y);
+        }
+        if (temp !== latch.requiredTemp) {
+          hint = `Step 1: Hold ↑ / ↓ to set temperature to ${latch.requiredTemp}°C (now ${temp}°C)`;
+        } else if (dist > latch.radius + 36) {
+          hint = "Step 2: Hold → to bend the strip onto the glowing 60°C latch";
+        } else {
+          hint = "Step 3: Press SPACE to activate the circuit latch!";
+        }
+      }
+
+      const boxW = 540;
+      const boxH = 28;
+      const x = (LOGICAL_WIDTH - boxW) / 2;
+      const y = 62;
+
+      ctx.save();
+      ctx.fillStyle = "rgba(18, 28, 26, 0.84)";
+      ctx.strokeStyle = latch.activated
+        ? "rgba(242, 200, 139, 0.55)"
+        : "rgba(144, 214, 183, 0.42)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, boxW, boxH, 999);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = "600 12px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillStyle = latch.activated ? "#f2c88b" : "#dff5ea";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(hint, LOGICAL_WIDTH / 2, y + boxH / 2 + 0.5);
       ctx.restore();
     }
 

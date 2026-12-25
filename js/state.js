@@ -15,21 +15,16 @@
     {
       id: 1,
       name: "Dawn Courtyard",
-      difficulty: "Calm",
-      description: "Gentle thermal drift in a sunlit moss courtyard.",
+      difficulty: "Guided Starter",
+      description: "A peaceful terrace to learn bending, heat, and your first circuit latch.",
       unlocked: true,
       latches: [
-        { id: "L1", x: 372, y: 246, radius: 26, requiredTemp: 40 },
-        { id: "L2", x: 588, y: 246, radius: 26, requiredTemp: 65 },
+        { id: "L1", x: 558, y: 244, radius: 28, requiredTemp: 60 },
       ],
       barriers: [
-        { id: "B1", x: 406, y: 230, w: 14, h: 98, cycleOffset: 0, phaseDuration: 3.2 },
-        { id: "B2", x: 540, y: 230, w: 14, h: 98, cycleOffset: 1.8, phaseDuration: 3.2 },
+        { id: "B1", x: 512, y: 224, w: 14, h: 102, cycleOffset: 6.0, phaseDuration: 4.5 },
       ],
-      obstacles: [
-        { id: "K1", kind: "knot", x: 432, y: 196, radius: 14 },
-        { id: "K2", kind: "knot", x: 528, y: 294, radius: 13 },
-      ],
+      obstacles: [],
     },
     {
       id: 2,
