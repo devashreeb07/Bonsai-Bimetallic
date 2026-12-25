@@ -650,10 +650,18 @@
         for (const card of cards) {
           const lvlId = Number(card.dataset.levelId);
           const isUnlocked = this.state.isLevelUnlocked(lvlId);
+          const isCompleted = this.state.isLevelCompleted(lvlId);
           const isSelected = lvlId === this.state.selectedLevelId;
           card.classList.toggle("selected", isSelected);
           card.classList.toggle("locked", !isUnlocked);
           card.disabled = !isUnlocked;
+
+          const tag = card.querySelector(".level-card-tag");
+          if (tag) {
+            const lvl = global.GameLevels.find((l) => l.id === lvlId);
+            const base = lvl ? lvl.difficulty : "";
+            tag.textContent = isCompleted ? "COMPLETED" : isUnlocked ? base : "LOCKED";
+          }
         }
       }
 

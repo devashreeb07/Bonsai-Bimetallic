@@ -84,27 +84,44 @@
 
   const STORAGE_KEY = "bonsai_bimetallic_best_score";
   const UNLOCK_KEY = "bonsai_bimetallic_unlocked_levels";
+  const COMPLETED_KEY = "bonsai_bimetallic_completed_levels";
 
-  function loadUnlockedLevels() {
+  function loadIdList(key, fallback) {
     try {
-      const raw = global.localStorage.getItem(UNLOCK_KEY);
-      if (!raw) return [1];
+      const raw = global.localStorage.getItem(key);
+      if (!raw) return fallback.slice();
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return Array.from(new Set([1, ...parsed.filter((n) => Number.isInteger(n))]));
+      if (Array.isArray(parsed)) {
+        return Array.from(new Set([...fallback, ...parsed.filter((n) => Number.isInteger(n))]));
       }
-      return [1];
+      return fallback.slice();
     } catch {
-      return [1];
+      return fallback.slice();
     }
   }
 
-  function saveUnlockedLevels(ids) {
+  function saveIdList(key, ids) {
     try {
-      global.localStorage.setItem(UNLOCK_KEY, JSON.stringify(ids));
+      global.localStorage.setItem(key, JSON.stringify(ids));
     } catch {
       // Ignore storage errors.
     }
+  }
+
+  function loadUnlockedLevels() {
+    return loadIdList(UNLOCK_KEY, [1]);
+  }
+
+  function saveUnlockedLevels(ids) {
+    saveIdList(UNLOCK_KEY, ids);
+  }
+
+  function loadCompletedLevels() {
+    return loadIdList(COMPLETED_KEY, []);
+  }
+
+  function saveCompletedLevels(ids) {
+    saveIdList(COMPLETED_KEY, ids);
   }
 
   function loadBestScore() {
@@ -135,6 +152,7 @@
       this.worldTime = 0;
       this.selectedLevelId = Levels[0].id;
       this.unlockedLevelIds = loadUnlockedLevels();
+      this.completedLevelIds = loadCompletedLevels();
       this.lastUnlockedLevelId = null;
 
       // Thermal strip & latch simulation state (Phase 4 & 8)
@@ -202,6 +220,10 @@
       return this.unlockedLevelIds.includes(levelId);
     }
 
+    isLevelCompleted(levelId) {
+      return this.completedLevelIds.includes(levelId);
+    }
+
     unlockLevel(levelId) {
       const exists = Levels.some((lvl) => lvl.id === levelId);
       if (!exists || this.unlockedLevelIds.includes(levelId)) return false;
@@ -212,7 +234,13 @@
     }
 
     completeCurrentLevel() {
-      const nextId = this.selectedLevelId + 1;
+      const currentId = this.selectedLevelId;
+      if (!this.completedLevelIds.includes(currentId)) {
+        this.completedLevelIds.push(currentId);
+        saveCompletedLevels(this.completedLevelIds);
+      }
+
+      const nextId = currentId + 1;
       const hasNext = Levels.some((lvl) => lvl.id === nextId);
       this.lastUnlockedLevelId = null;
       if (hasNext) {
@@ -298,11 +326,14 @@
     }
 
     startNewGame(levelId) {
-      if (typeof levelId === "number") {
-        this.setLevel(levelId);
+      const targetId = typeof levelId === "number" ? levelId : this.selectedLevelId;
+      if (!this.isLevelUnlocked(targetId)) {
+        return false;
       }
+      this.selectedLevelId = targetId;
       this.resetRun();
       this.setPhase(GamePhase.PLAYING);
+      return true;
     }
 
     togglePause() {
