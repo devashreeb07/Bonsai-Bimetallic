@@ -74,6 +74,8 @@
       this.drawGroundPlinth(ctx);
       if (state.selectedLevelId === 2) {
         this.drawSplitLaneDecor(ctx, state);
+      } else if (state.selectedLevelId === 3) {
+        this.drawLevel3Conservatory(ctx, state);
       }
       this.drawBarriers(ctx, state);
       this.drawObstacles(ctx, state);
@@ -88,7 +90,7 @@
         this.drawActiveCanvasHud(ctx, state);
         if (state.selectedLevelId === 1) {
           this.drawGuidedHint(ctx, state);
-        } else if (state.selectedLevelId === 2) {
+        } else if (state.selectedLevelId === 2 || state.selectedLevelId === 3) {
           this.drawLevel2LatchTracker(ctx, state);
         }
         this.drawControlGuide(ctx);
@@ -572,6 +574,52 @@
       ctx.restore();
     }
 
+    drawLevel3Conservatory(ctx, state) {
+      ctx.save();
+
+      // Delicate conservatory glasshouse arch ribs
+      ctx.strokeStyle = "rgba(144, 214, 183, 0.14)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(LOGICAL_WIDTH / 2, 430, 310, Math.PI * 1.12, Math.PI * 1.88);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(212, 163, 115, 0.12)";
+      ctx.beginPath();
+      ctx.arc(LOGICAL_WIDTH / 2, 430, 265, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+
+      // Three zone labels
+      ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(144, 214, 183, 0.78)";
+      ctx.fillText("ZONE I · 30°C", 334, 186);
+      ctx.fillStyle = "rgba(237, 241, 238, 0.78)";
+      ctx.fillText("ZONE II · 52°C", 480, 174);
+      ctx.fillStyle = "rgba(242, 200, 139, 0.78)";
+      ctx.fillText("ZONE III · 75°C", 626, 186);
+
+      // Translucent flanking thermal resonance strips
+      const pulse = 0.24 + 0.08 * Math.sin(state.worldTime * 2.8);
+      ctx.globalAlpha = pulse;
+      ctx.lineCap = "round";
+      ctx.lineWidth = 4;
+
+      ctx.strokeStyle = "#6eb295";
+      ctx.beginPath();
+      ctx.moveTo(298, 418);
+      ctx.quadraticCurveTo(312, 330, 334, 266);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#d4a373";
+      ctx.beginPath();
+      ctx.moveTo(662, 418);
+      ctx.quadraticCurveTo(648, 330, 626, 266);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
     drawBarriers(ctx, state) {
       const barriers = state.barriers || [];
       if (barriers.length === 0) return;
@@ -854,7 +902,7 @@
         .join("   ·   ");
       const allDone = latches.every((l) => l.activated);
 
-      const boxW = 390;
+      const boxW = latches.length >= 3 ? 510 : 390;
       const boxH = 26;
       const x = (LOGICAL_WIDTH - boxW) / 2;
       const y = 62;
