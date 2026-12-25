@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bonsai Bimetallic</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="game-header">
+      <div class="brand">
+        <span class="brand-dot brass"></span>
+        <span class="brand-dot jade"></span>
+        <h1>Bonsai Bimetallic</h1>
+      </div>
+      <div class="header-meta">
+        <span id="state-badge" class="badge">MENU</span>
+        <span id="fps-counter" class="badge subtle">0 FPS</span>
+      </div>
+    </header>
+
+    <main class="stage-wrapper">
+      <canvas id="game-canvas" width="960" height="540" aria-label="Bonsai Bimetallic Game Canvas"></canvas>
+
+      <!-- Minimal overlay layer managed by game state -->
+      <div id="overlay-menu" class="overlay active" role="dialog" aria-modal="true">
+        <div class="panel">
+          <p class="eyebrow">PHASE 1 &middot; CORE ENGINE</p>
+          <h2>Bonsai Bimetallic</h2>
+          <p class="subtitle">
+            Balance heat and growth across twin bimetallic branches.
+          </p>
+          <div class="actions">
+            <button id="btn-start" class="btn primary" type="button">Start Game</button>
+          </div>
+          <p class="hint">
+            <kbd>Enter</kbd> / <kbd>Space</kbd> Start &nbsp;&middot;&nbsp;
+            <kbd>P</kbd> / <kbd>Esc</kbd> Pause &nbsp;&middot;&nbsp;
+            <kbd>R</kbd> Reset
+          </p>
+        </div>
+      </div>
+
+      <div id="overlay-paused" class="overlay" role="dialog" aria-modal="true">
+        <div class="panel compact">
+          <h2>Paused</h2>
+          <p class="subtitle">Simulation suspended.</p>
+          <div class="actions">
+            <button id="btn-resume" class="btn primary" type="button">Resume</button>
+            <button id="btn-menu" class="btn secondary" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="overlay-gameover" class="overlay" role="dialog" aria-modal="true">
+        <div class="panel compact">
+          <h2>Cycle Complete</h2>
+          <p class="subtitle">Score: <strong id="final-score">0</strong> &middot; Best: <strong id="best-score">0</strong></p>
+          <div class="actions">
+            <button id="btn-restart" class="btn primary" type="button">Play Again</button>
+            <button id="btn-gameover-menu" class="btn secondary" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="hud-bar">
+      <div class="hud-item">
+        <span class="hud-label">Score</span>
+        <span id="hud-score" class="hud-value">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Time</span>
+        <span id="hud-time" class="hud-value">0.0s</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Best</span>
+        <span id="hud-best" class="hud-value">0</span>
+      </div>
+      <div class="hud-controls">
+        <button id="btn-hud-pause" class="btn ghost" type="button" disabled>Pause</button>
+        <button id="btn-hud-end" class="btn ghost" type="button" disabled>End Cycle</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/state.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

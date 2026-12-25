@@ -1,0 +1,104 @@
+/**
+ * Game state machine and shared session data for Bonsai Bimetallic.
+ */
+(function (global) {
+  "use strict";
+
+  const GamePhase = Object.freeze({
+    MENU: "MENU",
+    PLAYING: "PLAYING",
+    PAUSED: "PAUSED",
+    GAME_OVER: "GAME_OVER",
+  });
+
+  const STORAGE_KEY = "bonsai_bimetallic_best_score";
+
+  function loadBestScore() {
+    try {
+      const raw = global.localStorage.getItem(STORAGE_KEY);
+      const parsed = Number.parseInt(raw, 10);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function saveBestScore(value) {
+    try {
+      global.localStorage.setItem(STORAGE_KEY, String(Math.floor(value)));
+    } catch {
+      // Ignore storage errors (private mode, quota, etc.).
+    }
+  }
+
+  class GameState {
+    constructor() {
+      this.phase = GamePhase.MENU;
+      this.previousPhase = null;
+      this.score = 0;
+      this.bestScore = loadBestScore();
+      this.elapsed = 0;
+      this.worldTime = 0;
+      this.listeners = new Set();
+    }
+
+    onChange(callback) {
+      this.listeners.add(callback);
+      return () => this.listeners.delete(callback);
+    }
+
+    notify() {
+      for (const listener of this.listeners) {
+        listener(this);
+      }
+    }
+
+    setPhase(nextPhase) {
+      if (!GamePhase[nextPhase] || this.phase === nextPhase) {
+        return;
+      }
+      this.previousPhase = this.phase;
+      this.phase = nextPhase;
+
+      if (nextPhase === GamePhase.GAME_OVER && this.score > this.bestScore) {
+        this.bestScore = this.score;
+        saveBestScore(this.bestScore);
+      }
+
+      this.notify();
+    }
+
+    resetRun() {
+      this.score = 0;
+      this.elapsed = 0;
+      this.notify();
+    }
+
+    startNewGame() {
+      this.resetRun();
+      this.setPhase(GamePhase.PLAYING);
+    }
+
+    togglePause() {
+      if (this.phase === GamePhase.PLAYING) {
+        this.setPhase(GamePhase.PAUSED);
+      } else if (this.phase === GamePhase.PAUSED) {
+        this.setPhase(GamePhase.PLAYING);
+      }
+    }
+
+    endGame() {
+      if (this.phase === GamePhase.PLAYING || this.phase === GamePhase.PAUSED) {
+        this.setPhase(GamePhase.GAME_OVER);
+      }
+    }
+
+    returnToMenu() {
+      this.resetRun();
+      this.setPhase(GamePhase.MENU);
+    }
+  }
+
+  global.GamePhase = GamePhase;
+  global.GameState = GameState;
+})(window);
