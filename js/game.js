@@ -161,6 +161,9 @@
       if (this.ui.btnResume) {
         this.ui.btnResume.addEventListener("click", () => this.state.togglePause());
       }
+      if (this.ui.btnPauseRestart) {
+        this.ui.btnPauseRestart.addEventListener("click", () => this.state.startNewGame(this.state.selectedLevelId));
+      }
       if (this.ui.btnMenu) {
         this.ui.btnMenu.addEventListener("click", () => {
           this.menuView = "main";
@@ -183,6 +186,19 @@
       }
       if (this.ui.btnCompleteMenu) {
         this.ui.btnCompleteMenu.addEventListener("click", () => {
+          this.menuView = "main";
+          this.state.returnToMenu();
+        });
+      }
+
+      // All Levels Completed overlay buttons
+      if (this.ui.btnAllRestart) {
+        this.ui.btnAllRestart.addEventListener("click", () => {
+          this.state.startNewGame(1);
+        });
+      }
+      if (this.ui.btnAllMenu) {
+        this.ui.btnAllMenu.addEventListener("click", () => {
           this.menuView = "main";
           this.state.returnToMenu();
         });
@@ -590,7 +606,15 @@
       this.toggleOverlay(this.ui.overlayExit, inMenu && this.menuView === "exit");
       this.toggleOverlay(this.ui.overlayPaused, phase === global.GamePhase.PAUSED);
       this.toggleOverlay(this.ui.overlayLevelComplete, phase === global.GamePhase.LEVEL_COMPLETE);
+      this.toggleOverlay(this.ui.overlayAllComplete, phase === global.GamePhase.ALL_LEVELS_COMPLETED);
       this.toggleOverlay(this.ui.overlayGameover, phase === global.GamePhase.GAME_OVER);
+
+      if (this.ui.allCompleteScore) {
+        this.ui.allCompleteScore.textContent = String(this.state.score);
+      }
+      if (this.ui.allCompleteBest) {
+        this.ui.allCompleteBest.textContent = String(this.state.bestScore);
+      }
 
       if (this.ui.completeScore) {
         this.ui.completeScore.textContent = String(this.state.score);

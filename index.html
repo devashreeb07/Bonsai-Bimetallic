@@ -203,6 +203,7 @@
           <p class="subtitle">Garden simulation suspended.</p>
           <div class="actions">
             <button id="btn-resume" class="btn primary" type="button">Resume</button>
+            <button id="btn-pause-restart" class="btn garden" type="button">Restart</button>
             <button id="btn-menu" class="btn secondary" type="button">Main Menu</button>
           </div>
         </div>
@@ -223,6 +224,24 @@
             <button id="btn-next-level" class="btn primary" type="button">Next Level</button>
             <button id="btn-complete-replay" class="btn garden" type="button">Replay</button>
             <button id="btn-complete-menu" class="btn secondary" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- All Levels Completed Overlay -->
+      <div id="overlay-all-complete" class="overlay" role="dialog" aria-modal="true">
+        <div class="panel compact">
+          <p class="eyebrow">GRAND HARMONY</p>
+          <h2>All Levels Completed!</h2>
+          <p class="subtitle">
+            You mastered every bimetallic garden — Dawn Courtyard, Copper Terrace, and Jade Conservatory.
+          </p>
+          <p class="subtitle">
+            Final Score: <strong id="all-complete-score">0</strong> &middot; Best: <strong id="all-complete-best">0</strong>
+          </p>
+          <div class="actions">
+            <button id="btn-all-restart" class="btn primary" type="button">Restart Game</button>
+            <button id="btn-all-menu" class="btn secondary" type="button">Main Menu</button>
           </div>
         </div>
       </div>

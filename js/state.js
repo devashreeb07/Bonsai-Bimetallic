@@ -9,6 +9,7 @@
     PLAYING: "PLAYING",
     PAUSED: "PAUSED",
     LEVEL_COMPLETE: "LEVEL_COMPLETE",
+    ALL_LEVELS_COMPLETED: "ALL_LEVELS_COMPLETED",
     GAME_OVER: "GAME_OVER",
   });
 
@@ -212,13 +213,16 @@
 
     completeCurrentLevel() {
       const nextId = this.selectedLevelId + 1;
+      const hasNext = Levels.some((lvl) => lvl.id === nextId);
       this.lastUnlockedLevelId = null;
-      this.unlockLevel(nextId);
+      if (hasNext) {
+        this.unlockLevel(nextId);
+      }
       if (this.score > this.bestScore) {
         this.bestScore = this.score;
         saveBestScore(this.bestScore);
       }
-      this.setPhase(GamePhase.LEVEL_COMPLETE);
+      this.setPhase(hasNext ? GamePhase.LEVEL_COMPLETE : GamePhase.ALL_LEVELS_COMPLETED);
     }
 
     setLevel(levelId) {
