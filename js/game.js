@@ -1,5 +1,5 @@
 /**
- * Core game loop, input handling, and UI synchronization for Bonsai Bimetallic.
+ * Core game loop, menu navigation, input handling, and UI sync for Bonsai Bimetallic.
  */
 (function (global) {
   "use strict";
@@ -12,6 +12,7 @@
       this.renderer = new global.Renderer(canvas);
       this.ui = ui;
 
+      this.menuView = "main"; // "main" | "howto" | "levels" | "exit"
       this.rafId = null;
       this.lastTimestamp = 0;
       this.fpsFrames = 0;
@@ -24,8 +25,47 @@
       this.boundKeyDown = this.handleKeyDown.bind(this);
       this.boundKeyUp = this.handleKeyUp.bind(this);
 
+      this.renderLevelCards();
       this.bindEvents();
       this.state.onChange(() => this.syncUI());
+      this.syncUI();
+    }
+
+    renderLevelCards() {
+      const grid = this.ui.levelGrid;
+      if (!grid || !Array.isArray(global.GameLevels)) return;
+
+      grid.innerHTML = "";
+      for (const level of global.GameLevels) {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "level-card";
+        card.dataset.levelId = String(level.id);
+
+        const tag = document.createElement("span");
+        tag.className = "level-card-tag";
+        tag.textContent = level.difficulty;
+
+        const title = document.createElement("h3");
+        title.textContent = level.name;
+
+        const desc = document.createElement("p");
+        desc.textContent = level.description;
+
+        card.appendChild(tag);
+        card.appendChild(title);
+        card.appendChild(desc);
+
+        card.addEventListener("click", () => {
+          this.state.setLevel(level.id);
+        });
+
+        grid.appendChild(card);
+      }
+    }
+
+    setMenuView(view) {
+      this.menuView = view;
       this.syncUI();
     }
 
@@ -34,20 +74,87 @@
       global.addEventListener("keydown", this.boundKeyDown);
       global.addEventListener("keyup", this.boundKeyUp);
 
+      // Main menu buttons
       if (this.ui.btnStart) {
-        this.ui.btnStart.addEventListener("click", () => this.state.startNewGame());
+        this.ui.btnStart.addEventListener("click", () => {
+          this.menuView = "main";
+          this.state.startNewGame();
+        });
       }
+      if (this.ui.btnHowToPlay) {
+        this.ui.btnHowToPlay.addEventListener("click", () => this.setMenuView("howto"));
+      }
+      if (this.ui.btnLevelSelect) {
+        this.ui.btnLevelSelect.addEventListener("click", () => this.setMenuView("levels"));
+      }
+      if (this.ui.btnExit) {
+        this.ui.btnExit.addEventListener("click", () => {
+          if (this.ui.exitMessage) {
+            this.ui.exitMessage.textContent =
+              "Thank you for visiting Bonsai Bimetallic. You can close this tab or return to the garden anytime.";
+          }
+          this.setMenuView("exit");
+        });
+      }
+
+      // How to play sub-overlay
+      if (this.ui.btnHowtoBack) {
+        this.ui.btnHowtoBack.addEventListener("click", () => this.setMenuView("main"));
+      }
+      if (this.ui.btnHowtoStart) {
+        this.ui.btnHowtoStart.addEventListener("click", () => {
+          this.menuView = "main";
+          this.state.startNewGame();
+        });
+      }
+
+      // Level selection sub-overlay
+      if (this.ui.btnLevelsBack) {
+        this.ui.btnLevelsBack.addEventListener("click", () => this.setMenuView("main"));
+      }
+      if (this.ui.btnLevelsStart) {
+        this.ui.btnLevelsStart.addEventListener("click", () => {
+          this.menuView = "main";
+          this.state.startNewGame();
+        });
+      }
+
+      // Exit confirmation sub-overlay
+      if (this.ui.btnExitCancel) {
+        this.ui.btnExitCancel.addEventListener("click", () => this.setMenuView("main"));
+      }
+      if (this.ui.btnExitConfirm) {
+        this.ui.btnExitConfirm.addEventListener("click", () => {
+          if (this.ui.exitMessage) {
+            this.ui.exitMessage.textContent =
+              "The garden is resting. Your browser prevented auto-closing the tab, so feel free to close it when ready.";
+          }
+          try {
+            global.close();
+          } catch {
+            // Browsers typically block window.close() for non-script-opened tabs.
+          }
+        });
+      }
+
+      // Pause / Game Over / HUD controls
       if (this.ui.btnResume) {
         this.ui.btnResume.addEventListener("click", () => this.state.togglePause());
       }
       if (this.ui.btnMenu) {
-        this.ui.btnMenu.addEventListener("click", () => this.state.returnToMenu());
+        this.ui.btnMenu.addEventListener("click", () => {
+          this.menuView = "main";
+          this.state.returnToMenu();
+        });
       }
       if (this.ui.btnRestart) {
         this.ui.btnRestart.addEventListener("click", () => this.state.startNewGame());
       }
       if (this.ui.btnGameoverMenu) {
-        this.ui.btnGameoverMenu.addEventListener("click", () => this.state.returnToMenu());
+        this.ui.btnGameoverMenu.addEventListener("click", () => {
+          this.menuView = "main";
+          this.state.returnToMenu();
+        });
       }
       if (this.ui.btnHudPause) {
         this.ui.btnHudPause.addEventListener("click", () => this.state.togglePause());
@@ -66,11 +173,22 @@
       this.keys.add(code);
 
       if (code === "Space" || code === "Enter") {
-        if (this.state.phase === global.GamePhase.MENU || this.state.phase === global.GamePhase.GAME_OVER) {
+        if (this.state.phase === global.GamePhase.MENU && this.menuView === "main") {
+          event.preventDefault();
+          this.state.startNewGame();
+        } else if (this.state.phase === global.GamePhase.GAME_OVER) {
           event.preventDefault();
           this.state.startNewGame();
         }
-      } else if (code === "KeyP" || code === "Escape") {
+      } else if (code === "Escape") {
+        if (this.state.phase === global.GamePhase.MENU && this.menuView !== "main") {
+          event.preventDefault();
+          this.setMenuView("main");
+        } else if (this.state.phase === global.GamePhase.PLAYING || this.state.phase === global.GamePhase.PAUSED) {
+          event.preventDefault();
+          this.state.togglePause();
+        }
+      } else if (code === "KeyP") {
         if (this.state.phase === global.GamePhase.PLAYING || this.state.phase === global.GamePhase.PAUSED) {
           event.preventDefault();
           this.state.togglePause();
@@ -121,7 +239,6 @@
 
       if (this.state.phase === global.GamePhase.PLAYING) {
         this.state.elapsed += dt;
-        // Phase 1 placeholder metric to verify HUD/state updates during active play.
         this.state.score = Math.floor(this.state.elapsed * 10);
         this.updateLiveHud();
       }
@@ -152,18 +269,37 @@
       if (this.ui.hudBest) {
         this.ui.hudBest.textContent = String(Math.max(this.state.bestScore, this.state.score));
       }
+      if (this.ui.hudLevel) {
+        this.ui.hudLevel.textContent = this.state.selectedLevel.name;
+      }
     }
 
     syncUI() {
       const phase = this.state.phase;
+      const inMenu = phase === global.GamePhase.MENU;
 
       if (this.ui.stateBadge) {
         this.ui.stateBadge.textContent = phase.replace("_", " ");
       }
 
-      this.toggleOverlay(this.ui.overlayMenu, phase === global.GamePhase.MENU);
+      this.toggleOverlay(this.ui.overlayMenu, inMenu && this.menuView === "main");
+      this.toggleOverlay(this.ui.overlayHowto, inMenu && this.menuView === "howto");
+      this.toggleOverlay(this.ui.overlayLevels, inMenu && this.menuView === "levels");
+      this.toggleOverlay(this.ui.overlayExit, inMenu && this.menuView === "exit");
       this.toggleOverlay(this.ui.overlayPaused, phase === global.GamePhase.PAUSED);
       this.toggleOverlay(this.ui.overlayGameover, phase === global.GamePhase.GAME_OVER);
+
+      if (this.ui.menuSelectedLevel) {
+        this.ui.menuSelectedLevel.textContent = this.state.selectedLevel.name;
+      }
+
+      if (this.ui.levelGrid) {
+        const cards = this.ui.levelGrid.querySelectorAll(".level-card");
+        for (const card of cards) {
+          const isSelected = Number(card.dataset.levelId) === this.state.selectedLevelId;
+          card.classList.toggle("selected", isSelected);
+        }
+      }
 
       const inRun = phase === global.GamePhase.PLAYING || phase === global.GamePhase.PAUSED;
       if (this.ui.btnHudPause) {

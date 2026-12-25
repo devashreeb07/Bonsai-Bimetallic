@@ -23,29 +23,116 @@
     <main class="stage-wrapper">
       <canvas id="game-canvas" width="960" height="540" aria-label="Bonsai Bimetallic Game Canvas"></canvas>
 
-      <!-- Minimal overlay layer managed by game state -->
-      <div id="overlay-menu" class="overlay active" role="dialog" aria-modal="true">
-        <div class="panel">
-          <p class="eyebrow">PHASE 1 &middot; CORE ENGINE</p>
-          <h2>Bonsai Bimetallic</h2>
-          <p class="subtitle">
-            Balance heat and growth across twin bimetallic branches.
-          </p>
-          <div class="actions">
-            <button id="btn-start" class="btn primary" type="button">Start Game</button>
+      <!-- Main Menu Overlay -->
+      <div id="overlay-menu" class="overlay active" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+        <div class="panel menu-panel">
+          <div class="menu-crest" aria-hidden="true">
+            <span class="crest-line"></span>
+            <span class="crest-leaf"></span>
+            <span class="crest-line"></span>
           </div>
-          <p class="hint">
-            <kbd>Enter</kbd> / <kbd>Space</kbd> Start &nbsp;&middot;&nbsp;
-            <kbd>P</kbd> / <kbd>Esc</kbd> Pause &nbsp;&middot;&nbsp;
-            <kbd>R</kbd> Reset
+          <p class="eyebrow">MINIATURE GARDEN EDITION</p>
+          <h2 id="menu-title" class="game-title">Bonsai <span>Bimetallic</span></h2>
+          <p class="subtitle">
+            Cultivate balance between warm brass and cool jade in a tranquil miniature garden.
+          </p>
+
+          <nav class="menu-actions" aria-label="Main Menu">
+            <button id="btn-start" class="btn primary menu-btn" type="button">
+              <span class="btn-glyph" aria-hidden="true">&#9654;</span>
+              Start Game
+            </button>
+            <button id="btn-how-to-play" class="btn garden menu-btn" type="button">
+              <span class="btn-glyph" aria-hidden="true">&#10023;</span>
+              How to Play
+            </button>
+            <button id="btn-level-select" class="btn garden menu-btn" type="button">
+              <span class="btn-glyph" aria-hidden="true">&#9672;</span>
+              Level Selection
+            </button>
+            <button id="btn-exit" class="btn exit menu-btn" type="button">
+              <span class="btn-glyph" aria-hidden="true">&#10005;</span>
+              Exit Game
+            </button>
+          </nav>
+
+          <p class="selected-level-pill">
+            Selected Garden: <strong id="menu-selected-level">Dawn Courtyard</strong>
           </p>
         </div>
       </div>
 
+      <!-- How to Play Sub-Overlay -->
+      <div id="overlay-howto" class="overlay" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+        <div class="panel sub-panel">
+          <p class="eyebrow">GARDENER'S GUIDE</p>
+          <h2 id="howto-title">How to Play</h2>
+          <ul class="howto-list">
+            <li>
+              <span class="howto-badge brass">1</span>
+              <div>
+                <strong>Observe the Bimetallic Trunk</strong>
+                <p>Watch how brass and jade layers expand and sway as heat shifts through the garden.</p>
+              </div>
+            </li>
+            <li>
+              <span class="howto-badge jade">2</span>
+              <div>
+                <strong>Keep the Canopy Balanced</strong>
+                <p>Guide growth gracefully to earn harmony points and preserve your bonsai through each cycle.</p>
+              </div>
+            </li>
+            <li>
+              <span class="howto-badge copper">3</span>
+              <div>
+                <strong>Controls</strong>
+                <p><kbd>Enter</kbd>/<kbd>Space</kbd> Start &middot; <kbd>P</kbd>/<kbd>Esc</kbd> Pause &middot; <kbd>R</kbd> Reset</p>
+              </div>
+            </li>
+          </ul>
+          <div class="actions">
+            <button id="btn-howto-back" class="btn secondary" type="button">Back to Menu</button>
+            <button id="btn-howto-start" class="btn primary" type="button">Start Game</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Selection Sub-Overlay -->
+      <div id="overlay-levels" class="overlay" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+        <div class="panel sub-panel wide">
+          <p class="eyebrow">CHOOSE A GARDEN</p>
+          <h2 id="levels-title">Level Selection</h2>
+          <div id="level-grid" class="level-grid">
+            <!-- Populated dynamically from GameLevels -->
+          </div>
+          <div class="actions">
+            <button id="btn-levels-back" class="btn secondary" type="button">Back to Menu</button>
+            <button id="btn-levels-start" class="btn primary" type="button">Enter Garden</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exit Game Sub-Overlay -->
+      <div id="overlay-exit" class="overlay" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+        <div class="panel compact">
+          <p class="eyebrow">QUIET DEPARTURE</p>
+          <h2 id="exit-title">Leave the Garden?</h2>
+          <p id="exit-message" class="subtitle">
+            Thank you for visiting Bonsai Bimetallic. You can close this tab or return to the garden anytime.
+          </p>
+          <div class="actions">
+            <button id="btn-exit-cancel" class="btn secondary" type="button">Return to Menu</button>
+            <button id="btn-exit-confirm" class="btn exit" type="button">Close Garden</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paused Overlay -->
       <div id="overlay-paused" class="overlay" role="dialog" aria-modal="true">
         <div class="panel compact">
+          <p class="eyebrow">STILLNESS</p>
           <h2>Paused</h2>
-          <p class="subtitle">Simulation suspended.</p>
+          <p class="subtitle">Garden simulation suspended.</p>
           <div class="actions">
             <button id="btn-resume" class="btn primary" type="button">Resume</button>
             <button id="btn-menu" class="btn secondary" type="button">Main Menu</button>
@@ -53,8 +140,10 @@
         </div>
       </div>
 
+      <!-- Game Over Overlay -->
       <div id="overlay-gameover" class="overlay" role="dialog" aria-modal="true">
         <div class="panel compact">
+          <p class="eyebrow">AUTUMN REST</p>
           <h2>Cycle Complete</h2>
           <p class="subtitle">Score: <strong id="final-score">0</strong> &middot; Best: <strong id="best-score">0</strong></p>
           <div class="actions">
@@ -66,6 +155,10 @@
     </main>
 
     <footer class="hud-bar">
+      <div class="hud-item">
+        <span class="hud-label">Garden</span>
+        <span id="hud-level" class="hud-value">Dawn Courtyard</span>
+      </div>
       <div class="hud-item">
         <span class="hud-label">Score</span>
         <span id="hud-score" class="hud-value">0</span>

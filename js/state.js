@@ -11,6 +11,30 @@
     GAME_OVER: "GAME_OVER",
   });
 
+  const Levels = Object.freeze([
+    {
+      id: 1,
+      name: "Dawn Courtyard",
+      difficulty: "Calm",
+      description: "Gentle thermal drift in a sunlit moss courtyard.",
+      unlocked: true,
+    },
+    {
+      id: 2,
+      name: "Copper Terrace",
+      difficulty: "Balanced",
+      description: "Shifting warm winds across terraced brass planters.",
+      unlocked: true,
+    },
+    {
+      id: 3,
+      name: "Jade Conservatory",
+      difficulty: "Master",
+      description: "Rapid temperature swings inside the glasshouse.",
+      unlocked: true,
+    },
+  ]);
+
   const STORAGE_KEY = "bonsai_bimetallic_best_score";
 
   function loadBestScore() {
@@ -39,7 +63,19 @@
       this.bestScore = loadBestScore();
       this.elapsed = 0;
       this.worldTime = 0;
+      this.selectedLevelId = Levels[0].id;
       this.listeners = new Set();
+    }
+
+    get selectedLevel() {
+      return Levels.find((lvl) => lvl.id === this.selectedLevelId) || Levels[0];
+    }
+
+    setLevel(levelId) {
+      const found = Levels.find((lvl) => lvl.id === levelId);
+      if (!found || !found.unlocked) return;
+      this.selectedLevelId = found.id;
+      this.notify();
     }
 
     onChange(callback) {
@@ -74,7 +110,10 @@
       this.notify();
     }
 
-    startNewGame() {
+    startNewGame(levelId) {
+      if (typeof levelId === "number") {
+        this.setLevel(levelId);
+      }
       this.resetRun();
       this.setPhase(GamePhase.PLAYING);
     }
@@ -100,5 +139,6 @@
   }
 
   global.GamePhase = GamePhase;
+  global.GameLevels = Levels;
   global.GameState = GameState;
 })(window);
