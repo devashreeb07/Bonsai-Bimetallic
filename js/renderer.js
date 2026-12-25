@@ -796,7 +796,11 @@
             ? "#90d6b7"
             : "rgba(237, 241, 238, 0.86)";
         ctx.fillText(
-          latch.activated ? "LOCKED" : `${latch.requiredTemp}°C`,
+          latch.activated
+            ? "LOCKED"
+            : latch.order
+              ? `#${latch.order} · ${latch.requiredTemp}°C`
+              : `${latch.requiredTemp}°C`,
           latch.x,
           latch.y - 23
         );

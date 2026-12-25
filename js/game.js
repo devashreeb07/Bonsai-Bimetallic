@@ -321,6 +321,15 @@
         return;
       }
 
+      // Enforce activation sequence on levels with requireSequence (Level 3)
+      if (this.state.selectedLevel.requireSequence) {
+        const expected = this.state.latches.find((l) => !l.activated);
+        if (expected && nearest.id !== expected.id) {
+          this.state.showStatus(`SEQUENCE ERROR: ACTIVATE ${expected.id} (${expected.requiredTemp}°C) FIRST`, 1.8);
+          return;
+        }
+      }
+
       if (currentTemp !== nearest.requiredTemp) {
         this.state.showStatus(`NEED ${nearest.requiredTemp}°C (NOW ${currentTemp}°C)`, 1.5);
         return;

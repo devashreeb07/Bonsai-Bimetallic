@@ -56,19 +56,20 @@
     {
       id: 3,
       name: "Jade Conservatory",
-      difficulty: "Advanced Terrace",
-      description: "Three target zones, narrower paths, fast barriers, and dense branch knots.",
+      difficulty: "Triple-Target Challenge",
+      description: "Activate all three latches in strict order (L1 → L2 → L3) before time runs out.",
       unlocked: false,
       timeLimit: 48,
       energyDrain: 5.8,
+      requireSequence: true,
       latches: [
-        { id: "L1", x: 334, y: 256, radius: 22, requiredTemp: 30 },
-        { id: "L2", x: 480, y: 214, radius: 22, requiredTemp: 52 },
-        { id: "L3", x: 626, y: 256, radius: 22, requiredTemp: 75 },
+        { id: "L1", order: 1, x: 334, y: 256, radius: 22, requiredTemp: 30 },
+        { id: "L2", order: 2, x: 480, y: 214, radius: 22, requiredTemp: 52 },
+        { id: "L3", order: 3, x: 626, y: 256, radius: 22, requiredTemp: 75 },
       ],
       barriers: [
-        { id: "B1", x: 382, y: 200, w: 11, h: 132, cycleOffset: 0, phaseDuration: 1.7 },
-        { id: "B2", x: 567, y: 200, w: 11, h: 132, cycleOffset: 0.9, phaseDuration: 1.7 },
+        { id: "B1", x: 382, y: 200, w: 11, h: 132, cycleOffset: 0, phaseDuration: 1.45 },
+        { id: "B2", x: 567, y: 200, w: 11, h: 132, cycleOffset: 0.78, phaseDuration: 1.45 },
       ],
       obstacles: [
         { id: "K1", kind: "knot", x: 422, y: 202, radius: 13 },
