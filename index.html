@@ -64,32 +64,100 @@
 
       <!-- How to Play Sub-Overlay -->
       <div id="overlay-howto" class="overlay" role="dialog" aria-modal="true" aria-labelledby="howto-title">
-        <div class="panel sub-panel">
-          <p class="eyebrow">GARDENER'S GUIDE</p>
+        <div class="panel sub-panel howto-panel">
+          <p class="eyebrow">GARDENER'S FIELD GUIDE</p>
           <h2 id="howto-title">How to Play</h2>
-          <ul class="howto-list">
-            <li>
-              <span class="howto-badge brass">1</span>
-              <div>
-                <strong>Observe the Bimetallic Trunk</strong>
-                <p>Watch how brass and jade layers expand and sway as heat shifts through the garden.</p>
+          <div class="howto-scroll">
+            <div class="howto-grid">
+              <section class="howto-card">
+                <div class="howto-card-head">
+                  <span class="howto-badge brass">1</span>
+                  <h3>Game Objective</h3>
+                </div>
+                <p>
+                  Guide the bimetallic bonsai strip through each miniature garden to energize every
+                  <strong>circuit latch</strong> and reach the open gate while keeping thermal stress
+                  under control.
+                </p>
+              </section>
+
+              <section class="howto-card">
+                <div class="howto-card-head">
+                  <span class="howto-badge jade">2</span>
+                  <h3>Thermal Strip Mechanics</h3>
+                </div>
+                <p>
+                  Your strip pairs a high-expansion <strong>brass</strong> layer with a cool
+                  <strong>jade</strong> layer. Heating bends the strip toward the jade side; cooling
+                  straightens or curves it back toward brass.
+                </p>
+              </section>
+
+              <section class="howto-card">
+                <div class="howto-card-head">
+                  <span class="howto-badge copper">3</span>
+                  <h3>Heat Thresholds</h3>
+                </div>
+                <p>
+                  Stay inside the safe thermal band:
+                </p>
+                <div class="threshold-bar" aria-label="Heat threshold zones">
+                  <span class="zone cool">Cool &lt; 35%</span>
+                  <span class="zone safe">Safe 35–75%</span>
+                  <span class="zone critical">Overheat &gt; 75%</span>
+                </div>
+                <p class="howto-note">
+                  Exceeding the overheat threshold drains stability and triggers an autumn reset.
+                </p>
+              </section>
+
+              <section class="howto-card">
+                <div class="howto-card-head">
+                  <span class="howto-badge brass">4</span>
+                  <h3>Circuit Latches</h3>
+                </div>
+                <p>
+                  Hold contact with copper latch nodes while within the required heat band. Once
+                  charged, latches lock open and power connected garden pathways and exit gates.
+                </p>
+              </section>
+
+              <section class="howto-card">
+                <div class="howto-card-head">
+                  <span class="howto-badge jade">5</span>
+                  <h3>Barriers &amp; Obstacles</h3>
+                </div>
+                <p>
+                  <strong>Stone barriers</strong> block direct growth paths until their paired latch
+                  opens. <strong>Ember vents</strong> raise heat rapidly, while <strong>frost
+                  stones</strong> sap warmth and stiffen your bend angle.
+                </p>
+              </section>
+
+              <section class="howto-card">
+                <div class="howto-card-head">
+                  <span class="howto-badge copper">6</span>
+                  <h3>Level Progression</h3>
+                </div>
+                <p>
+                  Clear <em>Dawn Courtyard</em>, <em>Copper Terrace</em>, and <em>Jade
+                  Conservatory</em>. Each garden introduces faster thermal swings, chained latches,
+                  and tighter barrier layouts.
+                </p>
+              </section>
+            </div>
+
+            <section class="howto-controls">
+              <h3>Keyboard Controls</h3>
+              <div class="controls-row">
+                <span><kbd>W</kbd>/<kbd>A</kbd>/<kbd>S</kbd>/<kbd>D</kbd> or <kbd>Arrows</kbd> Steer &amp; Bend</span>
+                <span><kbd>Q</kbd> / <kbd>E</kbd> Cool / Heat Pulse</span>
+                <span><kbd>Enter</kbd> / <kbd>Space</kbd> Start</span>
+                <span><kbd>P</kbd> / <kbd>Esc</kbd> Pause / Back</span>
+                <span><kbd>R</kbd> Reset Cycle</span>
               </div>
-            </li>
-            <li>
-              <span class="howto-badge jade">2</span>
-              <div>
-                <strong>Keep the Canopy Balanced</strong>
-                <p>Guide growth gracefully to earn harmony points and preserve your bonsai through each cycle.</p>
-              </div>
-            </li>
-            <li>
-              <span class="howto-badge copper">3</span>
-              <div>
-                <strong>Controls</strong>
-                <p><kbd>Enter</kbd>/<kbd>Space</kbd> Start &middot; <kbd>P</kbd>/<kbd>Esc</kbd> Pause &middot; <kbd>R</kbd> Reset</p>
-              </div>
-            </li>
-          </ul>
+            </section>
+          </div>
           <div class="actions">
             <button id="btn-howto-back" class="btn secondary" type="button">Back to Menu</button>
             <button id="btn-howto-start" class="btn primary" type="button">Start Game</button>

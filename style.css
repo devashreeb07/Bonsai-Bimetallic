@@ -340,49 +340,142 @@ body {
   border-color: rgba(212, 163, 115, 0.45);
 }
 
-/* How to Play list */
-.howto-list {
-  list-style: none;
-  margin: 0 0 20px;
-  padding: 0;
+/* How to Play detailed guide */
+.panel.sub-panel.howto-panel {
+  width: min(95%, 780px);
+  max-height: 92%;
+  padding: 20px 24px 18px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+}
+
+.howto-scroll {
+  overflow-y: auto;
+  padding-right: 4px;
+  margin-bottom: 14px;
   text-align: left;
 }
 
-.howto-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
+.howto-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.howto-scroll::-webkit-scrollbar-thumb {
+  background: rgba(212, 163, 115, 0.35);
+  border-radius: 999px;
+}
+
+.howto-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.howto-card {
   padding: 10px 12px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.howto-list strong {
-  display: block;
-  font-size: 0.88rem;
-  margin-bottom: 2px;
+.howto-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.howto-card h3 {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
   color: var(--text-main);
 }
 
-.howto-list p {
+.howto-card p {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
-  line-height: 1.4;
+  line-height: 1.42;
+}
+
+.howto-card strong {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.howto-note {
+  margin-top: 5px !important;
+  font-size: 0.71rem !important;
+  color: #d9b69a !important;
+}
+
+.threshold-bar {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.threshold-bar .zone {
+  padding: 3px 5px;
+  border-radius: 5px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+.threshold-bar .zone.cool {
+  background: rgba(110, 178, 149, 0.22);
+  color: var(--jade-bright);
+  border: 1px solid rgba(110, 178, 149, 0.35);
+}
+
+.threshold-bar .zone.safe {
+  background: rgba(212, 163, 115, 0.22);
+  color: var(--lantern);
+  border: 1px solid rgba(212, 163, 115, 0.4);
+}
+
+.threshold-bar .zone.critical {
+  background: rgba(201, 123, 93, 0.26);
+  color: #f4b69f;
+  border: 1px solid rgba(201, 123, 93, 0.5);
+}
+
+.howto-controls {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(77, 124, 102, 0.14);
+  border: 1px solid var(--border-soft);
+}
+
+.howto-controls h3 {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--jade-bright);
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
 }
 
 .howto-badge {
-  flex: 0 0 24px;
-  height: 24px;
+  flex: 0 0 22px;
+  height: 22px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: #121716;
 }
@@ -507,6 +600,7 @@ kbd {
 }
 
 @media (max-width: 680px) {
+  .howto-grid,
   .level-grid {
     grid-template-columns: 1fr;
   }
