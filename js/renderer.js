@@ -73,6 +73,7 @@
       this.drawAmbientParticles(ctx);
       this.drawGroundPlinth(ctx);
       this.drawBarriers(ctx, state);
+      this.drawObstacles(ctx, state);
       this.drawCircuitLatches(ctx, state);
       if (state.player) {
         state.player.render(ctx, state.worldTime, state.phase === global.GamePhase.PAUSED);
@@ -582,6 +583,63 @@
       ctx.restore();
     }
 
+    drawObstacles(ctx, state) {
+      const obstacles = state.obstacles || [];
+      if (obstacles.length === 0) return;
+
+      ctx.save();
+      for (const o of obstacles) {
+        const pulse = 0.5 + 0.5 * Math.sin(state.worldTime * 3.5 + o.x * 0.05);
+
+        if (o.kind === "ember") {
+          ctx.fillStyle = "rgba(224, 122, 95, 0.22)";
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, o.radius + 7 + pulse * 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#c95b45";
+          ctx.strokeStyle = "#f2c14e";
+        } else if (o.kind === "frost") {
+          ctx.fillStyle = "rgba(92, 225, 230, 0.2)";
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, o.radius + 7 + pulse * 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#3e7f8a";
+          ctx.strokeStyle = "#90e8f0";
+        } else {
+          // Overgrowing thorny branch knot
+          ctx.fillStyle = "rgba(201, 123, 93, 0.16)";
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, o.radius + 6 + pulse * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#4b352a";
+          ctx.strokeStyle = "#c97b5d";
+        }
+
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Small thorn spikes for branch knots
+        if (o.kind === "knot") {
+          ctx.strokeStyle = "#e08e71";
+          ctx.lineWidth = 1.6;
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2 + state.worldTime * 0.4;
+            ctx.beginPath();
+            ctx.moveTo(o.x + Math.cos(a) * (o.radius - 2), o.y + Math.sin(a) * (o.radius - 2));
+            ctx.lineTo(o.x + Math.cos(a) * (o.radius + 5), o.y + Math.sin(a) * (o.radius + 5));
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
     drawCircuitLatches(ctx, state) {
       const latches = state.latches || [];
       if (latches.length === 0) return;
@@ -708,15 +766,25 @@
         ctx.fillText(state.statusMessage, LOGICAL_WIDTH / 2, 30);
       }
 
-      // Bend readout & timer (top-right)
+      // Bend readout, stability & timer (top-right)
+      const stab = Math.round(state.stability ?? 100);
       ctx.textAlign = "right";
+      ctx.fillStyle = stab < 35 ? "#f26b6b" : "rgba(144, 214, 183, 0.9)";
+      ctx.fillText(`STABILITY ${stab}%`, LOGICAL_WIDTH - 24, 26);
+
       ctx.fillStyle = "rgba(212, 163, 115, 0.88)";
       const bendPct = Math.round(state.bendAngle * 100);
       ctx.fillText(
         `BEND ${bendPct > 0 ? "+" : ""}${bendPct}%  ·  ${state.elapsed.toFixed(1)}s`,
         LOGICAL_WIDTH - 24,
-        30
+        44
       );
+
+      // Subtle red edge flash when penalized
+      if (state.hitFlash > 0) {
+        ctx.fillStyle = `rgba(232, 93, 93, ${state.hitFlash * 0.18})`;
+        ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      }
       ctx.restore();
     }
 

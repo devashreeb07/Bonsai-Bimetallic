@@ -26,6 +26,10 @@
         { id: "B1", x: 406, y: 230, w: 14, h: 98, cycleOffset: 0, phaseDuration: 3.2 },
         { id: "B2", x: 540, y: 230, w: 14, h: 98, cycleOffset: 1.8, phaseDuration: 3.2 },
       ],
+      obstacles: [
+        { id: "K1", kind: "knot", x: 432, y: 196, radius: 14 },
+        { id: "K2", kind: "knot", x: 528, y: 294, radius: 13 },
+      ],
     },
     {
       id: 2,
@@ -42,6 +46,11 @@
         { id: "B1", x: 396, y: 220, w: 14, h: 112, cycleOffset: 0, phaseDuration: 2.6 },
         { id: "B2", x: 550, y: 220, w: 14, h: 112, cycleOffset: 1.4, phaseDuration: 2.6 },
       ],
+      obstacles: [
+        { id: "K1", kind: "knot", x: 438, y: 282, radius: 14 },
+        { id: "K2", kind: "knot", x: 522, y: 204, radius: 14 },
+        { id: "K3", kind: "ember", x: 480, y: 312, radius: 12 },
+      ],
     },
     {
       id: 3,
@@ -57,6 +66,12 @@
       barriers: [
         { id: "B1", x: 388, y: 214, w: 14, h: 120, cycleOffset: 0, phaseDuration: 2.0 },
         { id: "B2", x: 558, y: 214, w: 14, h: 120, cycleOffset: 1.1, phaseDuration: 2.0 },
+      ],
+      obstacles: [
+        { id: "K1", kind: "knot", x: 430, y: 200, radius: 14 },
+        { id: "K2", kind: "knot", x: 530, y: 200, radius: 14 },
+        { id: "K3", kind: "ember", x: 436, y: 292, radius: 12 },
+        { id: "K4", kind: "frost", x: 524, y: 292, radius: 12 },
       ],
     },
   ]);
@@ -98,6 +113,10 @@
       this.latchPulse = 0;       // 0..1 visual pulse timer
       this.latches = this.createLatchesForLevel(this.selectedLevelId);
       this.barriers = this.createBarriersForLevel(this.selectedLevelId);
+      this.obstacles = this.createObstaclesForLevel(this.selectedLevelId);
+      this.stability = 100;
+      this.hitFlash = 0;
+      this.hitCooldown = 0;
       this.bonusScore = 0;
       this.statusMessage = "";
       this.statusTimer = 0;
@@ -122,6 +141,25 @@
         phase: phases[0],
         progress: 0,
       }));
+    }
+
+    createObstaclesForLevel(levelId) {
+      const level = Levels.find((lvl) => lvl.id === levelId) || Levels[0];
+      return (level.obstacles || []).map((o) => ({ ...o }));
+    }
+
+    applyDamage(amount, message) {
+      if (this.hitCooldown > 0) return;
+      this.stability = Math.max(0, this.stability - amount);
+      this.hitFlash = 1;
+      this.hitCooldown = 0.65;
+      this.bonusScore = Math.max(0, this.bonusScore - 25);
+      if (message) {
+        this.showStatus(message, 1.1);
+      }
+      if (this.stability <= 0) {
+        this.endGame();
+      }
     }
 
     get selectedLevel() {
@@ -171,6 +209,10 @@
       this.latchPulse = 0;
       this.latches = this.createLatchesForLevel(this.selectedLevelId);
       this.barriers = this.createBarriersForLevel(this.selectedLevelId);
+      this.obstacles = this.createObstaclesForLevel(this.selectedLevelId);
+      this.stability = 100;
+      this.hitFlash = 0;
+      this.hitCooldown = 0;
       this.statusMessage = "";
       this.statusTimer = 0;
       this.notify();

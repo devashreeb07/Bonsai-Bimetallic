@@ -379,7 +379,7 @@
           b.phase = barrierPhases[idx];
           b.progress = (b.timer % b.phaseDuration) / b.phaseDuration;
 
-          // Red barrier blocks movement by gently pushing the strip back
+          // Red barrier blocks movement by gently pushing the strip back & penalizing
           if (
             b.phase === "RED" &&
             tip.x >= b.x - 10 &&
@@ -391,8 +391,36 @@
             const pushDir = b.x + b.w / 2 < centerX ? 1 : -1;
             this.player.targetBend = Math.max(-1, Math.min(1, this.player.targetBend + pushDir * dt * 2.8));
             this.player.bendVelocity += pushDir * dt * 8;
-            this.state.showStatus("RED BARRIER BLOCKING", 0.5);
+            this.state.applyDamage(12, "RED BARRIER HIT -12 STABILITY");
           }
+        }
+
+        // Collision detection against branch knots & thermal hazard obstacles
+        for (const o of this.state.obstacles || []) {
+          const dist = Math.hypot(tip.x - o.x, tip.y - o.y);
+          if (dist < o.radius + 11) {
+            const pushDir = tip.x < o.x ? -1 : 1;
+            this.player.targetBend = Math.max(-1, Math.min(1, this.player.targetBend + pushDir * dt * 3.2));
+            this.player.bendVelocity += pushDir * dt * 9;
+
+            if (o.kind === "ember") {
+              this.player.adjustTemperature(28 * dt);
+              this.state.applyDamage(10, "EMBER HAZARD! +HEAT");
+            } else if (o.kind === "frost") {
+              this.player.adjustTemperature(-28 * dt);
+              this.state.applyDamage(10, "FROST HAZARD! -HEAT");
+            } else {
+              this.state.applyDamage(15, "BRANCH KNOT HIT -15 STABILITY");
+            }
+          }
+        }
+
+        // Decay hit flash & cooldown timers
+        if (this.state.hitFlash > 0) {
+          this.state.hitFlash = Math.max(0, this.state.hitFlash - dt * 2.8);
+        }
+        if (this.state.hitCooldown > 0) {
+          this.state.hitCooldown = Math.max(0, this.state.hitCooldown - dt);
         }
 
         // Decay latch pulses and transient status message
