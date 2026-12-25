@@ -367,6 +367,34 @@
           down: this.keys.has("ArrowDown"),
         });
 
+        // Update cycling color-coded barriers (RED -> AMBER -> CYAN)
+        const barrierPhases = ["RED", "AMBER", "CYAN"];
+        const segs = this.player.getSegments(this.state.worldTime, false);
+        const tip = segs[segs.length - 1];
+
+        for (const b of this.state.barriers) {
+          const cycleLen = b.phaseDuration * 3;
+          b.timer = (b.timer + dt) % cycleLen;
+          const idx = Math.floor(b.timer / b.phaseDuration);
+          b.phase = barrierPhases[idx];
+          b.progress = (b.timer % b.phaseDuration) / b.phaseDuration;
+
+          // Red barrier blocks movement by gently pushing the strip back
+          if (
+            b.phase === "RED" &&
+            tip.x >= b.x - 10 &&
+            tip.x <= b.x + b.w + 10 &&
+            tip.y >= b.y - 6 &&
+            tip.y <= b.y + b.h + 6
+          ) {
+            const centerX = global.LOGICAL_WIDTH / 2;
+            const pushDir = b.x + b.w / 2 < centerX ? 1 : -1;
+            this.player.targetBend = Math.max(-1, Math.min(1, this.player.targetBend + pushDir * dt * 2.8));
+            this.player.bendVelocity += pushDir * dt * 8;
+            this.state.showStatus("RED BARRIER BLOCKING", 0.5);
+          }
+        }
+
         // Decay latch pulses and transient status message
         for (const latch of this.state.latches) {
           if (latch.pulse > 0) {

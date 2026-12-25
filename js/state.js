@@ -22,6 +22,10 @@
         { id: "L1", x: 372, y: 246, radius: 26, requiredTemp: 40 },
         { id: "L2", x: 588, y: 246, radius: 26, requiredTemp: 65 },
       ],
+      barriers: [
+        { id: "B1", x: 406, y: 230, w: 14, h: 98, cycleOffset: 0, phaseDuration: 3.2 },
+        { id: "B2", x: 540, y: 230, w: 14, h: 98, cycleOffset: 1.8, phaseDuration: 3.2 },
+      ],
     },
     {
       id: 2,
@@ -34,6 +38,10 @@
         { id: "L2", x: 480, y: 222, radius: 24, requiredTemp: 55 },
         { id: "L3", x: 604, y: 256, radius: 24, requiredTemp: 70 },
       ],
+      barriers: [
+        { id: "B1", x: 396, y: 220, w: 14, h: 112, cycleOffset: 0, phaseDuration: 2.6 },
+        { id: "B2", x: 550, y: 220, w: 14, h: 112, cycleOffset: 1.4, phaseDuration: 2.6 },
+      ],
     },
     {
       id: 3,
@@ -45,6 +53,10 @@
         { id: "L1", x: 342, y: 266, radius: 22, requiredTemp: 30 },
         { id: "L2", x: 480, y: 222, radius: 22, requiredTemp: 50 },
         { id: "L3", x: 618, y: 266, radius: 22, requiredTemp: 74 },
+      ],
+      barriers: [
+        { id: "B1", x: 388, y: 214, w: 14, h: 120, cycleOffset: 0, phaseDuration: 2.0 },
+        { id: "B2", x: 558, y: 214, w: 14, h: 120, cycleOffset: 1.1, phaseDuration: 2.0 },
       ],
     },
   ]);
@@ -85,6 +97,7 @@
       this.latchActive = false;
       this.latchPulse = 0;       // 0..1 visual pulse timer
       this.latches = this.createLatchesForLevel(this.selectedLevelId);
+      this.barriers = this.createBarriersForLevel(this.selectedLevelId);
       this.bonusScore = 0;
       this.statusMessage = "";
       this.statusTimer = 0;
@@ -97,6 +110,17 @@
         ...l,
         activated: false,
         pulse: 0,
+      }));
+    }
+
+    createBarriersForLevel(levelId) {
+      const level = Levels.find((lvl) => lvl.id === levelId) || Levels[0];
+      const phases = ["RED", "AMBER", "CYAN"];
+      return (level.barriers || []).map((b) => ({
+        ...b,
+        timer: b.cycleOffset || 0,
+        phase: phases[0],
+        progress: 0,
       }));
     }
 
@@ -146,6 +170,7 @@
       this.latchActive = false;
       this.latchPulse = 0;
       this.latches = this.createLatchesForLevel(this.selectedLevelId);
+      this.barriers = this.createBarriersForLevel(this.selectedLevelId);
       this.statusMessage = "";
       this.statusTimer = 0;
       this.notify();

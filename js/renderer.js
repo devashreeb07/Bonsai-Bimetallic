@@ -72,6 +72,7 @@
       this.drawDecorativeStones(ctx);
       this.drawAmbientParticles(ctx);
       this.drawGroundPlinth(ctx);
+      this.drawBarriers(ctx, state);
       this.drawCircuitLatches(ctx, state);
       if (state.player) {
         state.player.render(ctx, state.worldTime, state.phase === global.GamePhase.PAUSED);
@@ -520,6 +521,64 @@
         ctx.stroke();
       }
 
+      ctx.restore();
+    }
+
+    drawBarriers(ctx, state) {
+      const barriers = state.barriers || [];
+      if (barriers.length === 0) return;
+
+      const styles = {
+        RED: {
+          fill: "rgba(232, 93, 93, 0.34)",
+          stroke: "#f26b6b",
+          glow: "rgba(232, 93, 93, 0.45)",
+          text: "#ffb3b3",
+        },
+        AMBER: {
+          fill: "rgba(240, 180, 76, 0.28)",
+          stroke: "#f2c14e",
+          glow: "rgba(240, 180, 76, 0.35)",
+          text: "#ffe3a3",
+        },
+        CYAN: {
+          fill: "rgba(92, 212, 212, 0.22)",
+          stroke: "#5ce1e6",
+          glow: "rgba(92, 212, 212, 0.28)",
+          text: "#b8f7f9",
+        },
+      };
+
+      ctx.save();
+      for (const b of barriers) {
+        const s = styles[b.phase] || styles.CYAN;
+
+        // Soft vertical energy glow
+        ctx.shadowColor = s.glow;
+        ctx.shadowBlur = b.phase === "RED" ? 16 : 10;
+        ctx.fillStyle = s.fill;
+        ctx.strokeStyle = s.stroke;
+        ctx.lineWidth = b.phase === "RED" ? 2.2 : 1.5;
+
+        ctx.beginPath();
+        ctx.roundRect(b.x, b.y, b.w, b.h, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Phase progress bar inside barrier
+        ctx.shadowBlur = 0;
+        const fillH = Math.max(4, b.h * (1 - (b.progress || 0)));
+        ctx.fillStyle = s.stroke;
+        ctx.globalAlpha = b.phase === "CYAN" ? 0.35 : 0.65;
+        ctx.fillRect(b.x + b.w / 2 - 2, b.y + (b.h - fillH), 4, fillH);
+        ctx.globalAlpha = 1;
+
+        // Small phase label below barrier
+        ctx.font = "700 9.5px 'Segoe UI', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = s.text;
+        ctx.fillText(b.phase, b.x + b.w / 2, b.y + b.h + 13);
+      }
       ctx.restore();
     }
 
