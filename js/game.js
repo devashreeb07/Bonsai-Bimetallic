@@ -9,6 +9,8 @@
   class Game {
     constructor(canvas, ui) {
       this.state = new global.GameState();
+      this.player = new global.ThermalStrip(global.LOGICAL_WIDTH / 2, global.LOGICAL_HEIGHT - 122);
+      this.state.player = this.player;
       this.renderer = new global.Renderer(canvas);
       this.canvas = canvas;
       this.ui = ui;
@@ -34,7 +36,12 @@
 
       this.renderLevelCards();
       this.bindEvents();
-      this.state.onChange(() => this.syncUI());
+      this.state.onChange((state) => {
+        if (state.phase === global.GamePhase.MENU || (state.elapsed === 0 && state.score === 0)) {
+          this.player.reset();
+        }
+        this.syncUI();
+      });
       this.syncUI();
     }
 
@@ -196,7 +203,10 @@
         if (this.state.phase === global.GamePhase.PLAYING) {
           event.preventDefault();
           if (!isRepeat) {
-            this.state.triggerLatch();
+            this.player.triggerLatch();
+            this.state.latchActive = this.player.latchActive;
+            this.state.latchPulse = this.player.latchPulse;
+            this.state.notify();
           }
           return;
         }
@@ -257,15 +267,18 @@
       this.dragDistance += Math.hypot(dx, dy);
 
       // Horizontal drag bends the thermal strip; vertical drag adjusts temperature
-      this.state.adjustBend(dx * 0.008);
-      this.state.adjustTemperature(-dy * 0.25);
+      this.player.adjustTargetBend(dx * 0.008);
+      this.player.adjustTemperature(-dy * 0.25);
     }
 
     handlePointerUp() {
       if (!this.isDragging) return;
       // Short click toggles the circuit latch
       if (this.state.phase === global.GamePhase.PLAYING && this.dragDistance < 6) {
-        this.state.triggerLatch();
+        this.player.triggerLatch();
+        this.state.latchActive = this.player.latchActive;
+        this.state.latchPulse = this.player.latchPulse;
+        this.state.notify();
       }
       this.isDragging = false;
       this.lastPointer = null;
@@ -274,7 +287,7 @@
     handleWheel(event) {
       if (this.state.phase !== global.GamePhase.PLAYING) return;
       event.preventDefault();
-      this.state.adjustTemperature(event.deltaY < 0 ? 3 : -3);
+      this.player.adjustTemperature(event.deltaY < 0 ? 3 : -3);
     }
 
     start() {
@@ -313,17 +326,18 @@
         this.state.elapsed += dt;
         this.state.score = Math.floor(this.state.elapsed * 10);
 
-        // Continuous keyboard controls for the bimetallic strip
-        const bendSpeed = 1.6;
-        const tempSpeed = 38;
-        if (this.keys.has("ArrowLeft")) this.state.adjustBend(-bendSpeed * dt);
-        if (this.keys.has("ArrowRight")) this.state.adjustBend(bendSpeed * dt);
-        if (this.keys.has("ArrowUp")) this.state.adjustTemperature(tempSpeed * dt);
-        if (this.keys.has("ArrowDown")) this.state.adjustTemperature(-tempSpeed * dt);
+        this.player.update(dt, {
+          left: this.keys.has("ArrowLeft"),
+          right: this.keys.has("ArrowRight"),
+          up: this.keys.has("ArrowUp"),
+          down: this.keys.has("ArrowDown"),
+        });
 
-        if (this.state.latchPulse > 0) {
-          this.state.latchPulse = Math.max(0, this.state.latchPulse - dt * 2.2);
-        }
+        // Keep shared HUD state synced with player strip
+        this.state.bendAngle = this.player.bend;
+        this.state.temperature = this.player.temperature;
+        this.state.latchActive = this.player.latchActive;
+        this.state.latchPulse = this.player.latchPulse;
 
         this.updateLiveHud();
       }

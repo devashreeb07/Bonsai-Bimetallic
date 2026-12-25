@@ -72,7 +72,11 @@
       this.drawDecorativeStones(ctx);
       this.drawAmbientParticles(ctx);
       this.drawGroundPlinth(ctx);
-      this.drawBonsaiPlaceholder(ctx, state);
+      if (state.player) {
+        state.player.render(ctx, state.worldTime, state.phase === global.GamePhase.PAUSED);
+      } else {
+        this.drawBonsaiPlaceholder(ctx, state);
+      }
 
       if (state.phase === global.GamePhase.PLAYING) {
         this.drawActiveCanvasHud(ctx, state);
