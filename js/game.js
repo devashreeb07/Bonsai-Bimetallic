@@ -335,6 +335,7 @@
       nearest.pulse = 1;
       this.state.latchActive = true;
       this.state.bonusScore += 100;
+      this.state.energy = Math.min(100, this.state.energy + 18);
       this.state.showStatus(`LATCH ${nearest.id} LOCKED +100`, 1.6);
 
       // Check if all level targets are now activated
@@ -390,12 +391,33 @@
         this.state.elapsed += dt;
         this.state.score = Math.floor(this.state.elapsed * 10) + this.state.bonusScore;
 
-        this.player.update(dt, {
+        const inputState = {
           left: this.keys.has("ArrowLeft"),
           right: this.keys.has("ArrowRight"),
           up: this.keys.has("ArrowUp"),
           down: this.keys.has("ArrowDown"),
-        });
+        };
+        this.player.update(dt, inputState);
+
+        // Limited energy drain on levels that define energyDrain
+        const lvl = this.state.selectedLevel;
+        if (lvl.energyDrain) {
+          const activeControl = inputState.left || inputState.right || inputState.up || inputState.down;
+          const drain = activeControl ? lvl.energyDrain : lvl.energyDrain * 0.25;
+          this.state.energy = Math.max(0, this.state.energy - drain * dt);
+          if (this.state.energy <= 0) {
+            this.state.showStatus("OUT OF ENERGY", 1.5);
+            this.state.endGame();
+            return;
+          }
+        }
+
+        // Tighter time limit check on levels that define timeLimit
+        if (lvl.timeLimit && this.state.elapsed >= lvl.timeLimit) {
+          this.state.showStatus("TIME EXPIRED", 1.5);
+          this.state.endGame();
+          return;
+        }
 
         // Update cycling color-coded barriers (RED -> AMBER -> CYAN)
         const barrierPhases = ["RED", "AMBER", "CYAN"];

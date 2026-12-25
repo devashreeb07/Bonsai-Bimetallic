@@ -34,15 +34,17 @@
       id: 2,
       name: "Copper Terrace",
       difficulty: "Split-Lane Challenge",
-      description: "Two narrow pathways, twin latches, and tighter barrier timing.",
+      description: "Two narrow pathways, twin latches, limited energy, and tighter timing.",
       unlocked: false,
+      timeLimit: 60,
+      energyDrain: 4.5,
       latches: [
         { id: "L1", x: 344, y: 248, radius: 24, requiredTemp: 32 },
         { id: "L2", x: 616, y: 248, radius: 24, requiredTemp: 72 },
       ],
       barriers: [
-        { id: "B1", x: 392, y: 206, w: 12, h: 126, cycleOffset: 0, phaseDuration: 2.6 },
-        { id: "B2", x: 556, y: 206, w: 12, h: 126, cycleOffset: 1.4, phaseDuration: 2.6 },
+        { id: "B1", x: 392, y: 206, w: 12, h: 126, cycleOffset: 0, phaseDuration: 1.9 },
+        { id: "B2", x: 556, y: 206, w: 12, h: 126, cycleOffset: 1.05, phaseDuration: 1.9 },
       ],
       obstacles: [
         { id: "K1", kind: "knot", x: 432, y: 292, radius: 13 },
@@ -139,6 +141,7 @@
       this.barriers = this.createBarriersForLevel(this.selectedLevelId);
       this.obstacles = this.createObstaclesForLevel(this.selectedLevelId);
       this.stability = 100;
+      this.energy = 100;
       this.hitFlash = 0;
       this.hitCooldown = 0;
       this.bonusScore = 0;
@@ -259,6 +262,7 @@
       this.barriers = this.createBarriersForLevel(this.selectedLevelId);
       this.obstacles = this.createObstaclesForLevel(this.selectedLevelId);
       this.stability = 100;
+      this.energy = 100;
       this.hitFlash = 0;
       this.hitCooldown = 0;
       this.statusMessage = "";

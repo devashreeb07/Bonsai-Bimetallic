@@ -811,18 +811,28 @@
         ctx.fillText(state.statusMessage, LOGICAL_WIDTH / 2, 30);
       }
 
-      // Bend readout, stability & timer (top-right)
+      // Bend readout, stability, energy & timer (top-right)
       const stab = Math.round(state.stability ?? 100);
+      const lvl = state.selectedLevel || {};
       ctx.textAlign = "right";
       ctx.fillStyle = stab < 35 ? "#f26b6b" : "rgba(144, 214, 183, 0.9)";
       ctx.fillText(`STABILITY ${stab}%`, LOGICAL_WIDTH - 24, 26);
 
+      if (lvl.energyDrain) {
+        const eng = Math.round(state.energy ?? 100);
+        ctx.fillStyle = eng < 25 ? "#f26b6b" : "rgba(242, 200, 139, 0.9)";
+        ctx.fillText(`ENERGY ${eng}%`, LOGICAL_WIDTH - 24, 44);
+      }
+
+      const timerText = lvl.timeLimit
+        ? `${Math.max(0, lvl.timeLimit - state.elapsed).toFixed(1)}s LEFT`
+        : `${state.elapsed.toFixed(1)}s`;
       ctx.fillStyle = "rgba(212, 163, 115, 0.88)";
       const bendPct = Math.round(state.bendAngle * 100);
       ctx.fillText(
-        `BEND ${bendPct > 0 ? "+" : ""}${bendPct}%  ·  ${state.elapsed.toFixed(1)}s`,
+        `BEND ${bendPct > 0 ? "+" : ""}${bendPct}%  ·  ${timerText}`,
         LOGICAL_WIDTH - 24,
-        44
+        lvl.energyDrain ? 62 : 44
       );
 
       // Subtle red edge flash when penalized
