@@ -569,9 +569,10 @@ kbd {
 
 .hud-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 10px 14px;
   padding: 10px 14px;
   border-radius: 10px;
   background: var(--surface);
@@ -580,22 +581,49 @@ kbd {
 
 .hud-item {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .hud-label {
-  font-size: 0.72rem;
+  font-size: 0.64rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   color: var(--text-muted);
 }
 
 .hud-value {
-  font-size: 1rem;
+  font-size: 0.9rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-main);
+}
+
+.barrier-pill {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  border: 1px solid transparent;
+}
+
+.barrier-pill.red {
+  background: rgba(232, 93, 93, 0.22);
+  border-color: rgba(242, 107, 107, 0.5);
+  color: #ffb3b3;
+}
+
+.barrier-pill.amber {
+  background: rgba(240, 180, 76, 0.22);
+  border-color: rgba(242, 193, 78, 0.5);
+  color: #ffe3a3;
+}
+
+.barrier-pill.cyan {
+  background: rgba(92, 212, 212, 0.2);
+  border-color: rgba(92, 225, 230, 0.48);
+  color: #b8f7f9;
 }
 
 .hud-controls {

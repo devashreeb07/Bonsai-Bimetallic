@@ -527,23 +527,52 @@
     }
 
     updateLiveHud() {
-      if (this.ui.hudScore) {
-        this.ui.hudScore.textContent = String(this.state.score);
+      const lvl = this.state.selectedLevel;
+      const latches = this.state.latches || [];
+      const done = latches.filter((l) => l.activated).length;
+      const nextLatch = latches.find((l) => !l.activated);
+
+      if (this.ui.hudLevel) {
+        this.ui.hudLevel.textContent = `L${lvl.id}: ${lvl.name}`;
       }
       if (this.ui.hudTemp) {
         const temp = Math.round(this.state.temperature);
-        const zone = temp > 75 ? "OVERHEAT" : temp < 35 ? "COOL" : "SAFE";
-        this.ui.hudTemp.textContent = `${temp}°C · ${zone}`;
+        this.ui.hudTemp.textContent = `${temp}°C`;
         this.ui.hudTemp.style.color = temp > 75 ? "#f4b69f" : temp < 35 ? "#90d6b7" : "#f2c88b";
       }
+      if (this.ui.hudTarget) {
+        this.ui.hudTarget.textContent = nextLatch ? `${nextLatch.requiredTemp}°C` : "DONE";
+        this.ui.hudTarget.style.color = nextLatch ? "#f2c88b" : "#90d6b7";
+      }
       if (this.ui.hudTime) {
-        this.ui.hudTime.textContent = `${this.state.elapsed.toFixed(1)}s`;
+        this.ui.hudTime.textContent = lvl.timeLimit
+          ? `${Math.max(0, lvl.timeLimit - this.state.elapsed).toFixed(1)}s`
+          : `${this.state.elapsed.toFixed(1)}s`;
+      }
+      if (this.ui.hudEnergy) {
+        if (lvl.energyDrain) {
+          const eng = Math.round(this.state.energy ?? 100);
+          this.ui.hudEnergy.textContent = `${eng}%`;
+          this.ui.hudEnergy.style.color = eng < 25 ? "#f26b6b" : "#edf1ee";
+        } else {
+          this.ui.hudEnergy.textContent = "∞";
+          this.ui.hudEnergy.style.color = "#90d6b7";
+        }
+      }
+      if (this.ui.hudLatches) {
+        this.ui.hudLatches.textContent = `${done}/${latches.length}`;
+      }
+      if (this.ui.hudBarrier) {
+        const firstBarrier = (this.state.barriers || [])[0];
+        const phase = firstBarrier ? firstBarrier.phase : "CYAN";
+        this.ui.hudBarrier.textContent = phase;
+        this.ui.hudBarrier.className = `hud-value barrier-pill ${phase.toLowerCase()}`;
+      }
+      if (this.ui.hudScore) {
+        this.ui.hudScore.textContent = String(this.state.score);
       }
       if (this.ui.hudBest) {
         this.ui.hudBest.textContent = String(Math.max(this.state.bestScore, this.state.score));
-      }
-      if (this.ui.hudLevel) {
-        this.ui.hudLevel.textContent = this.state.selectedLevel.name;
       }
     }
 

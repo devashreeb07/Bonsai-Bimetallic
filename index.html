@@ -241,30 +241,38 @@
       </div>
     </main>
 
-    <footer class="hud-bar">
+    <footer class="hud-bar" aria-label="Game Status HUD">
       <div class="hud-item">
-        <span class="hud-label">Garden</span>
+        <span class="hud-label">Level</span>
         <span id="hud-level" class="hud-value">Dawn Courtyard</span>
-      </div>
-      <div class="hud-item">
-        <span class="hud-label">Score</span>
-        <span id="hud-score" class="hud-value">0</span>
       </div>
       <div class="hud-item">
         <span class="hud-label">Temp</span>
         <span id="hud-temp" class="hud-value">50&deg;C</span>
       </div>
       <div class="hud-item">
-        <span class="hud-label">Time</span>
+        <span class="hud-label">Target</span>
+        <span id="hud-target" class="hud-value">40&deg;C</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Timer</span>
         <span id="hud-time" class="hud-value">0.0s</span>
       </div>
       <div class="hud-item">
-        <span class="hud-label">Best</span>
-        <span id="hud-best" class="hud-value">0</span>
+        <span class="hud-label">Energy</span>
+        <span id="hud-energy" class="hud-value">100%</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Latches</span>
+        <span id="hud-latches" class="hud-value">0/2</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Barrier</span>
+        <span id="hud-barrier" class="hud-value barrier-pill cyan">CYAN</span>
       </div>
       <div class="hud-controls">
         <button id="btn-hud-pause" class="btn ghost" type="button" disabled>Pause</button>
-        <button id="btn-hud-end" class="btn ghost" type="button" disabled>End Cycle</button>
+        <button id="btn-hud-end" class="btn ghost" type="button" disabled>End</button>
       </div>
     </footer>
   </div>
