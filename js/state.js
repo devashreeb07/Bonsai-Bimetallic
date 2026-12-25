@@ -72,9 +72,9 @@
         { id: "B2", x: 567, y: 200, w: 11, h: 132, cycleOffset: 0.78, phaseDuration: 1.45 },
       ],
       obstacles: [
-        { id: "K1", kind: "knot", x: 422, y: 202, radius: 13 },
-        { id: "K2", kind: "knot", x: 538, y: 202, radius: 13 },
-        { id: "K3", kind: "knot", x: 480, y: 296, radius: 13 },
+        { id: "K1", kind: "knot", x: 422, y: 202, baseX: 422, baseY: 202, rangeY: 36, speed: 1.5, radius: 13 },
+        { id: "K2", kind: "knot", x: 538, y: 202, baseX: 538, baseY: 202, rangeY: 36, speed: -1.5, radius: 13 },
+        { id: "K3", kind: "knot", x: 480, y: 296, baseX: 480, baseY: 296, rangeX: 48, speed: 1.8, radius: 13 },
         { id: "E1", kind: "ember", x: 432, y: 296, radius: 11 },
         { id: "F1", kind: "frost", x: 528, y: 296, radius: 11 },
       ],

@@ -456,8 +456,15 @@
           }
         }
 
-        // Collision detection against branch knots & thermal hazard obstacles
+        // Move oscillating obstacles & check collision with branch knots / hazards
         for (const o of this.state.obstacles || []) {
+          if (o.rangeX) {
+            o.x = o.baseX + Math.sin(this.state.worldTime * o.speed) * o.rangeX;
+          }
+          if (o.rangeY) {
+            o.y = o.baseY + Math.sin(this.state.worldTime * o.speed) * o.rangeY;
+          }
+
           const dist = Math.hypot(tip.x - o.x, tip.y - o.y);
           if (dist < o.radius + 11) {
             const pushDir = tip.x < o.x ? -1 : 1;
@@ -569,7 +576,11 @@
       }
       if (this.ui.completeMessage) {
         const unlocked = this.state.lastUnlockedLevelId;
-        if (unlocked) {
+        const isFinal = this.state.selectedLevelId === global.GameLevels.length;
+        if (isFinal) {
+          this.ui.completeMessage.textContent =
+            "Victory! All three bimetallic gardens are in complete harmony.";
+        } else if (unlocked) {
           const lvl = global.GameLevels.find((l) => l.id === unlocked);
           this.ui.completeMessage.textContent = `All targets activated! Unlocked: ${lvl ? lvl.name : `Level ${unlocked}`}.`;
         } else {
