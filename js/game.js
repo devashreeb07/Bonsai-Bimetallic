@@ -167,6 +167,27 @@
           this.state.returnToMenu();
         });
       }
+      // Level Complete overlay buttons
+      if (this.ui.btnNextLevel) {
+        this.ui.btnNextLevel.addEventListener("click", () => {
+          const nextId = this.state.selectedLevelId + 1;
+          if (this.state.isLevelUnlocked(nextId)) {
+            this.state.startNewGame(nextId);
+          }
+        });
+      }
+      if (this.ui.btnCompleteReplay) {
+        this.ui.btnCompleteReplay.addEventListener("click", () => {
+          this.state.startNewGame(this.state.selectedLevelId);
+        });
+      }
+      if (this.ui.btnCompleteMenu) {
+        this.ui.btnCompleteMenu.addEventListener("click", () => {
+          this.menuView = "main";
+          this.state.returnToMenu();
+        });
+      }
+
       if (this.ui.btnRestart) {
         this.ui.btnRestart.addEventListener("click", () => this.state.startNewGame());
       }
@@ -315,6 +336,15 @@
       this.state.latchActive = true;
       this.state.bonusScore += 100;
       this.state.showStatus(`LATCH ${nearest.id} LOCKED +100`, 1.6);
+
+      // Check if all level targets are now activated
+      const allDone = this.state.latches.length > 0 && this.state.latches.every((l) => l.activated);
+      if (allDone) {
+        this.state.score = Math.floor(this.state.elapsed * 10) + this.state.bonusScore;
+        this.state.completeCurrentLevel();
+        return;
+      }
+
       this.state.notify();
     }
 
@@ -492,7 +522,29 @@
       this.toggleOverlay(this.ui.overlayLevels, inMenu && this.menuView === "levels");
       this.toggleOverlay(this.ui.overlayExit, inMenu && this.menuView === "exit");
       this.toggleOverlay(this.ui.overlayPaused, phase === global.GamePhase.PAUSED);
+      this.toggleOverlay(this.ui.overlayLevelComplete, phase === global.GamePhase.LEVEL_COMPLETE);
       this.toggleOverlay(this.ui.overlayGameover, phase === global.GamePhase.GAME_OVER);
+
+      if (this.ui.completeScore) {
+        this.ui.completeScore.textContent = String(this.state.score);
+      }
+      if (this.ui.completeBest) {
+        this.ui.completeBest.textContent = String(this.state.bestScore);
+      }
+      if (this.ui.btnNextLevel) {
+        const nextId = this.state.selectedLevelId + 1;
+        const hasNext = global.GameLevels.some((l) => l.id === nextId);
+        this.ui.btnNextLevel.style.display = hasNext ? "" : "none";
+      }
+      if (this.ui.completeMessage) {
+        const unlocked = this.state.lastUnlockedLevelId;
+        if (unlocked) {
+          const lvl = global.GameLevels.find((l) => l.id === unlocked);
+          this.ui.completeMessage.textContent = `All targets activated! Unlocked: ${lvl ? lvl.name : `Level ${unlocked}`}.`;
+        } else {
+          this.ui.completeMessage.textContent = "All circuit latches energized!";
+        }
+      }
 
       if (this.ui.menuSelectedLevel) {
         this.ui.menuSelectedLevel.textContent = this.state.selectedLevel.name;
@@ -501,8 +553,12 @@
       if (this.ui.levelGrid) {
         const cards = this.ui.levelGrid.querySelectorAll(".level-card");
         for (const card of cards) {
-          const isSelected = Number(card.dataset.levelId) === this.state.selectedLevelId;
+          const lvlId = Number(card.dataset.levelId);
+          const isUnlocked = this.state.isLevelUnlocked(lvlId);
+          const isSelected = lvlId === this.state.selectedLevelId;
           card.classList.toggle("selected", isSelected);
+          card.classList.toggle("locked", !isUnlocked);
+          card.disabled = !isUnlocked;
         }
       }
 

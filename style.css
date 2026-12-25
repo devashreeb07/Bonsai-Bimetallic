@@ -524,6 +524,12 @@ body {
   box-shadow: 0 0 0 1px rgba(144, 214, 183, 0.28);
 }
 
+.level-card.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+
 .level-card-tag {
   display: inline-block;
   font-size: 0.66rem;

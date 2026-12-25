@@ -8,6 +8,7 @@
     MENU: "MENU",
     PLAYING: "PLAYING",
     PAUSED: "PAUSED",
+    LEVEL_COMPLETE: "LEVEL_COMPLETE",
     GAME_OVER: "GAME_OVER",
   });
 
@@ -16,15 +17,18 @@
       id: 1,
       name: "Dawn Courtyard",
       difficulty: "Guided Starter",
-      description: "A peaceful terrace to learn bending, heat, and your first circuit latch.",
+      description: "A peaceful terrace to learn bending, heat, and circuit latches.",
       unlocked: true,
       latches: [
-        { id: "L1", x: 558, y: 244, radius: 28, requiredTemp: 60 },
+        { id: "L1", x: 392, y: 246, radius: 26, requiredTemp: 40 },
+        { id: "L2", x: 566, y: 246, radius: 26, requiredTemp: 65 },
       ],
       barriers: [
-        { id: "B1", x: 512, y: 224, w: 14, h: 102, cycleOffset: 6.0, phaseDuration: 4.5 },
+        { id: "B1", x: 516, y: 224, w: 14, h: 102, cycleOffset: 6.0, phaseDuration: 4.5 },
       ],
-      obstacles: [],
+      obstacles: [
+        { id: "K1", kind: "knot", x: 438, y: 276, radius: 13 },
+      ],
     },
     {
       id: 2,
@@ -72,6 +76,29 @@
   ]);
 
   const STORAGE_KEY = "bonsai_bimetallic_best_score";
+  const UNLOCK_KEY = "bonsai_bimetallic_unlocked_levels";
+
+  function loadUnlockedLevels() {
+    try {
+      const raw = global.localStorage.getItem(UNLOCK_KEY);
+      if (!raw) return [1];
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return Array.from(new Set([1, ...parsed.filter((n) => Number.isInteger(n))]));
+      }
+      return [1];
+    } catch {
+      return [1];
+    }
+  }
+
+  function saveUnlockedLevels(ids) {
+    try {
+      global.localStorage.setItem(UNLOCK_KEY, JSON.stringify(ids));
+    } catch {
+      // Ignore storage errors.
+    }
+  }
 
   function loadBestScore() {
     try {
@@ -100,6 +127,8 @@
       this.elapsed = 0;
       this.worldTime = 0;
       this.selectedLevelId = Levels[0].id;
+      this.unlockedLevelIds = loadUnlockedLevels();
+      this.lastUnlockedLevelId = null;
 
       // Thermal strip & latch simulation state (Phase 4 & 8)
       this.bendAngle = 0;        // -1 (left) to +1 (right)
@@ -161,9 +190,33 @@
       return Levels.find((lvl) => lvl.id === this.selectedLevelId) || Levels[0];
     }
 
+    isLevelUnlocked(levelId) {
+      return this.unlockedLevelIds.includes(levelId);
+    }
+
+    unlockLevel(levelId) {
+      const exists = Levels.some((lvl) => lvl.id === levelId);
+      if (!exists || this.unlockedLevelIds.includes(levelId)) return false;
+      this.unlockedLevelIds.push(levelId);
+      saveUnlockedLevels(this.unlockedLevelIds);
+      this.lastUnlockedLevelId = levelId;
+      return true;
+    }
+
+    completeCurrentLevel() {
+      const nextId = this.selectedLevelId + 1;
+      this.lastUnlockedLevelId = null;
+      this.unlockLevel(nextId);
+      if (this.score > this.bestScore) {
+        this.bestScore = this.score;
+        saveBestScore(this.bestScore);
+      }
+      this.setPhase(GamePhase.LEVEL_COMPLETE);
+    }
+
     setLevel(levelId) {
       const found = Levels.find((lvl) => lvl.id === levelId);
-      if (!found || !found.unlocked) return;
+      if (!found || !this.isLevelUnlocked(found.id)) return;
       this.selectedLevelId = found.id;
       this.notify();
     }
