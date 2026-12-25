@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const ui = {
+    btnMute: document.getElementById("btn-mute"),
     stateBadge: document.getElementById("state-badge"),
     fpsCounter: document.getElementById("fps-counter"),
     overlayMenu: document.getElementById("overlay-menu"),

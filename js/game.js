@@ -9,6 +9,7 @@
   class Game {
     constructor(canvas, ui) {
       this.state = new global.GameState();
+      this.audio = global.AudioEngine ? new global.AudioEngine() : null;
       this.player = new global.ThermalStrip(global.LOGICAL_WIDTH / 2, global.LOGICAL_HEIGHT - 122);
       this.state.player = this.player;
       this.renderer = new global.Renderer(canvas);
@@ -94,9 +95,21 @@
         this.canvas.addEventListener("wheel", this.boundWheel, { passive: false });
       }
 
+      if (this.ui.btnMute && this.audio) {
+        this.ui.btnMute.addEventListener("click", () => {
+          const muted = this.audio.toggleMute();
+          this.ui.btnMute.textContent = muted ? "Sound: Off" : "Sound: On";
+        });
+      }
+
       // Main menu buttons
       if (this.ui.btnStart) {
         this.ui.btnStart.addEventListener("click", () => {
+          if (this.audio) {
+            this.audio.ensureContext();
+            this.audio.startAmbient();
+            this.audio.playUiClick();
+          }
           this.menuView = "main";
           this.state.startNewGame();
         });
@@ -341,17 +354,20 @@
       if (this.state.selectedLevel.requireSequence) {
         const expected = this.state.latches.find((l) => !l.activated);
         if (expected && nearest.id !== expected.id) {
+          if (this.audio) this.audio.playError();
           this.state.showStatus(`SEQUENCE ERROR: ACTIVATE ${expected.id} (${expected.requiredTemp}°C) FIRST`, 1.8);
           return;
         }
       }
 
       if (currentTemp !== nearest.requiredTemp) {
+        if (this.audio) this.audio.playError();
         this.state.showStatus(`NEED ${nearest.requiredTemp}°C (NOW ${currentTemp}°C)`, 1.5);
         return;
       }
 
       if (nearestDist > nearest.radius + 36) {
+        if (this.audio) this.audio.playError();
         this.state.showStatus(`BEND CLOSER TO ${nearest.requiredTemp}°C LATCH`, 1.4);
         return;
       }
@@ -361,11 +377,13 @@
       this.state.latchActive = true;
       this.state.bonusScore += 100;
       this.state.energy = Math.min(100, this.state.energy + 18);
+      if (this.audio) this.audio.playLatchLock();
       this.state.showStatus(`LATCH ${nearest.id} LOCKED +100`, 1.6);
 
       // Check if all level targets are now activated
       const allDone = this.state.latches.length > 0 && this.state.latches.every((l) => l.activated);
       if (allDone) {
+        if (this.audio) this.audio.playLevelComplete();
         this.state.score = Math.floor(this.state.elapsed * 10) + this.state.bonusScore;
         this.state.completeCurrentLevel();
         return;
