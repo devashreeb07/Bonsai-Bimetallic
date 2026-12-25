@@ -72,6 +72,9 @@
       this.drawDecorativeStones(ctx);
       this.drawAmbientParticles(ctx);
       this.drawGroundPlinth(ctx);
+      if (state.selectedLevelId === 2) {
+        this.drawSplitLaneDecor(ctx, state);
+      }
       this.drawBarriers(ctx, state);
       this.drawObstacles(ctx, state);
       this.drawCircuitLatches(ctx, state);
@@ -525,6 +528,45 @@
         ctx.stroke();
       }
 
+      ctx.restore();
+    }
+
+    drawSplitLaneDecor(ctx, state) {
+      ctx.save();
+      // Subtle stone lane divider framing Left (Cool) and Right (Warm) pathways
+      ctx.strokeStyle = "rgba(212, 163, 115, 0.2)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(LOGICAL_WIDTH / 2, 128);
+      ctx.lineTo(LOGICAL_WIDTH / 2, 336);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Lane header labels
+      ctx.font = "700 10.5px 'Segoe UI', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(144, 214, 183, 0.78)";
+      ctx.fillText("COOL LANE · 32°C", 344, 188);
+      ctx.fillStyle = "rgba(242, 200, 139, 0.78)";
+      ctx.fillText("WARM LANE · 72°C", 616, 188);
+
+      // Secondary bimetallic guide strip reflecting thermal resonance in opposite lane
+      const pulse = 0.25 + 0.1 * Math.sin(state.worldTime * 2.2);
+      ctx.globalAlpha = pulse;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#6eb295";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(310, 418);
+      ctx.quadraticCurveTo(324, 330, 344, 260);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#d4a373";
+      ctx.beginPath();
+      ctx.moveTo(650, 418);
+      ctx.quadraticCurveTo(636, 330, 616, 260);
+      ctx.stroke();
       ctx.restore();
     }
 

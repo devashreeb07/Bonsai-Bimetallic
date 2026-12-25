@@ -33,22 +33,22 @@
     {
       id: 2,
       name: "Copper Terrace",
-      difficulty: "Balanced",
-      description: "Shifting warm winds across terraced brass planters.",
-      unlocked: true,
+      difficulty: "Split-Lane Challenge",
+      description: "Two narrow pathways, twin latches, and tighter barrier timing.",
+      unlocked: false,
       latches: [
-        { id: "L1", x: 356, y: 260, radius: 24, requiredTemp: 35 },
-        { id: "L2", x: 480, y: 222, radius: 24, requiredTemp: 55 },
-        { id: "L3", x: 604, y: 256, radius: 24, requiredTemp: 70 },
+        { id: "L1", x: 344, y: 248, radius: 24, requiredTemp: 32 },
+        { id: "L2", x: 616, y: 248, radius: 24, requiredTemp: 72 },
       ],
       barriers: [
-        { id: "B1", x: 396, y: 220, w: 14, h: 112, cycleOffset: 0, phaseDuration: 2.6 },
-        { id: "B2", x: 550, y: 220, w: 14, h: 112, cycleOffset: 1.4, phaseDuration: 2.6 },
+        { id: "B1", x: 392, y: 206, w: 12, h: 126, cycleOffset: 0, phaseDuration: 2.6 },
+        { id: "B2", x: 556, y: 206, w: 12, h: 126, cycleOffset: 1.4, phaseDuration: 2.6 },
       ],
       obstacles: [
-        { id: "K1", kind: "knot", x: 438, y: 282, radius: 14 },
-        { id: "K2", kind: "knot", x: 522, y: 204, radius: 14 },
-        { id: "K3", kind: "ember", x: 480, y: 312, radius: 12 },
+        { id: "K1", kind: "knot", x: 432, y: 292, radius: 13 },
+        { id: "K2", kind: "knot", x: 528, y: 292, radius: 13 },
+        { id: "K3", kind: "knot", x: 480, y: 196, radius: 13 },
+        { id: "E1", kind: "ember", x: 584, y: 296, radius: 11 },
       ],
     },
     {
