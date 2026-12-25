@@ -63,7 +63,13 @@
       ctx.save();
 
       this.drawBackground(ctx, state.worldTime);
+      this.drawDistantHills(ctx);
       this.drawGrid(ctx);
+      this.drawTerraceBase(ctx);
+      this.drawSideBonsaiTrees(ctx, state.worldTime, state.phase);
+      this.drawStoneLantern(ctx, 118, LOGICAL_HEIGHT - 122, state.worldTime);
+      this.drawStonePlatforms(ctx);
+      this.drawDecorativeStones(ctx);
       this.drawAmbientParticles(ctx);
       this.drawGroundPlinth(ctx);
       this.drawBonsaiPlaceholder(ctx, state);
@@ -108,6 +114,229 @@
 
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+    }
+
+    drawDistantHills(ctx) {
+      ctx.save();
+
+      // Far misty ridge
+      ctx.fillStyle = "rgba(24, 38, 36, 0.72)";
+      ctx.beginPath();
+      ctx.moveTo(0, 390);
+      ctx.bezierCurveTo(180, 295, 340, 325, 510, 285);
+      ctx.bezierCurveTo(690, 245, 810, 315, LOGICAL_WIDTH, 280);
+      ctx.lineTo(LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      ctx.lineTo(0, LOGICAL_HEIGHT);
+      ctx.closePath();
+      ctx.fill();
+
+      // Closer garden terrace wall silhouette
+      ctx.fillStyle = "rgba(18, 28, 27, 0.85)";
+      ctx.beginPath();
+      ctx.moveTo(0, 415);
+      ctx.bezierCurveTo(220, 355, 420, 385, 620, 350);
+      ctx.bezierCurveTo(790, 320, 880, 360, LOGICAL_WIDTH, 345);
+      ctx.lineTo(LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      ctx.lineTo(0, LOGICAL_HEIGHT);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    drawTerraceBase(ctx) {
+      const y = LOGICAL_HEIGHT - 84;
+      ctx.save();
+
+      // Raked zen sand deck
+      const sandGrad = ctx.createLinearGradient(0, y - 4, 0, LOGICAL_HEIGHT);
+      sandGrad.addColorStop(0, "#24302d");
+      sandGrad.addColorStop(1, "#131b19");
+      ctx.fillStyle = sandGrad;
+      ctx.fillRect(0, y - 4, LOGICAL_WIDTH, LOGICAL_HEIGHT - y + 4);
+
+      // Subtle raked sand ripples
+      ctx.strokeStyle = "rgba(212, 163, 115, 0.08)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 4; i++) {
+        const ry = y + 10 + i * 16;
+        ctx.beginPath();
+        ctx.moveTo(40, ry);
+        ctx.bezierCurveTo(280, ry - 5, 680, ry + 5, LOGICAL_WIDTH - 40, ry);
+        ctx.stroke();
+      }
+
+      // Thin brass terrace border strip
+      ctx.fillStyle = "rgba(212, 163, 115, 0.32)";
+      ctx.fillRect(60, y - 5, LOGICAL_WIDTH - 120, 2);
+
+      ctx.restore();
+    }
+
+    drawStonePlatforms(ctx) {
+      const platforms = [
+        { x: 165, y: 318, w: 138, h: 18, moss: true },
+        { x: 660, y: 306, w: 146, h: 18, moss: true },
+        { x: 255, y: 222, w: 112, h: 14, moss: false },
+        { x: 598, y: 214, w: 116, h: 14, moss: false },
+      ];
+
+      ctx.save();
+      for (const p of platforms) {
+        // Soft shadow underneath
+        ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+        ctx.beginPath();
+        ctx.roundRect(p.x + 4, p.y + 6, p.w, p.h, 6);
+        ctx.fill();
+
+        // Stone slab body
+        const grad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
+        grad.addColorStop(0, "#465552");
+        grad.addColorStop(1, "#2a3533");
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = "rgba(212, 163, 115, 0.22)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(p.x, p.y, p.w, p.h, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Top highlight edge
+        ctx.fillStyle = "rgba(237, 241, 238, 0.14)";
+        ctx.fillRect(p.x + 6, p.y + 2, p.w - 12, 2);
+
+        // Moss trim on lower slabs
+        if (p.moss) {
+          ctx.fillStyle = "rgba(110, 178, 149, 0.42)";
+          ctx.beginPath();
+          ctx.ellipse(p.x + 26, p.y + 2, 16, 4.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(p.x + p.w - 30, p.y + 2, 20, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    drawSideBonsaiTrees(ctx, worldTime, phase) {
+      const sway = phase === global.GamePhase.PAUSED ? 0 : Math.sin(worldTime * 0.9) * 2.5;
+      this.drawMiniBonsai(ctx, 215, 318, 0.62, -1, sway);
+      this.drawMiniBonsai(ctx, 745, 306, 0.68, 1, -sway);
+    }
+
+    drawMiniBonsai(ctx, x, baseY, scale, dir, sway) {
+      ctx.save();
+      ctx.translate(x, baseY);
+      ctx.scale(scale, scale);
+      ctx.lineCap = "round";
+
+      // Small pot
+      ctx.fillStyle = "#202b2a";
+      ctx.strokeStyle = "rgba(212, 163, 115, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-36, -16);
+      ctx.lineTo(36, -16);
+      ctx.lineTo(28, 0);
+      ctx.lineTo(-28, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Trunk & branches
+      ctx.strokeStyle = "#6e5c4a";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(0, -16);
+      ctx.bezierCurveTo(dir * -18, -55, dir * 24, -95, dir * 10 + sway, -135);
+      ctx.stroke();
+
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(dir * 6, -75);
+      ctx.quadraticCurveTo(dir * 45, -88, dir * 68 + sway * 0.6, -102);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(dir * -4, -92);
+      ctx.quadraticCurveTo(dir * -42, -104, dir * -60 + sway * 0.5, -118);
+      ctx.stroke();
+
+      // Leaf pads
+      const pads = [
+        { cx: dir * 68 + sway * 0.6, cy: -108, rx: 34, ry: 13, fill: "rgba(77, 124, 102, 0.65)", stroke: "rgba(138, 211, 178, 0.45)" },
+        { cx: dir * -60 + sway * 0.5, cy: -124, rx: 30, ry: 12, fill: "rgba(77, 124, 102, 0.58)", stroke: "rgba(138, 211, 178, 0.38)" },
+        { cx: dir * 10 + sway, cy: -146, rx: 44, ry: 16, fill: "rgba(110, 178, 149, 0.48)", stroke: "rgba(144, 214, 183, 0.55)" },
+      ];
+      for (const pad of pads) {
+        ctx.beginPath();
+        ctx.ellipse(pad.cx, pad.cy, pad.rx, pad.ry, 0, 0, Math.PI * 2);
+        ctx.fillStyle = pad.fill;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = pad.stroke;
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    drawStoneLantern(ctx, x, baseY, worldTime) {
+      const flicker = 0.85 + 0.15 * Math.sin(worldTime * 3.1);
+      ctx.save();
+
+      // Warm lantern glow
+      const glow = ctx.createRadialGradient(x, baseY - 22, 4, x, baseY - 22, 68);
+      glow.addColorStop(0, `rgba(242, 200, 139, ${0.34 * flicker})`);
+      glow.addColorStop(1, "rgba(242, 200, 139, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(x, baseY - 22, 68, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Stone pedestal & roof
+      ctx.fillStyle = "#3a4643";
+      ctx.fillRect(x - 14, baseY + 26, 28, 12); // base
+      ctx.fillRect(x - 7, baseY - 4, 14, 30);   // post
+      ctx.fillRect(x - 13, baseY - 12, 26, 8);  // tray
+
+      // Light chamber
+      ctx.fillStyle = `rgba(242, 200, 139, ${0.9 * flicker})`;
+      ctx.fillRect(x - 8, baseY - 28, 16, 16);
+
+      // Curved roof cap
+      ctx.fillStyle = "#485652";
+      ctx.beginPath();
+      ctx.moveTo(x - 22, baseY - 28);
+      ctx.lineTo(x + 22, baseY - 28);
+      ctx.lineTo(x + 8, baseY - 42);
+      ctx.lineTo(x - 8, baseY - 42);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    drawDecorativeStones(ctx) {
+      const y = LOGICAL_HEIGHT - 84;
+      const stones = [
+        { x: 300, y: y + 6, rx: 18, ry: 6 },
+        { x: 342, y: y + 2, rx: 11, ry: 4 },
+        { x: 635, y: y + 7, rx: 20, ry: 6 },
+        { x: 678, y: y + 3, rx: 12, ry: 4 },
+        { x: 828, y: y - 2, rx: 22, ry: 8 },
+        { x: 862, y: y + 4, rx: 13, ry: 5 },
+      ];
+      ctx.save();
+      for (const s of stones) {
+        ctx.fillStyle = "#313d3a";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(s.x, s.y, s.rx, s.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     drawGrid(ctx) {
